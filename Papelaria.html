@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b6e4f">
+<title>Papelaria Gamboa</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0f1512;color:#eee;padding:84px 14px 100px}
+.topo{position:fixed;top:0;left:0;right:0;height:64px;background:#121a15;border-bottom:2px solid #243028;display:flex;align-items:center;gap:14px;padding:0 14px;z-index:98}
+.topo h1{color:#2ecc71;font-size:21px}
+#btnMenu{background:#1a231d;border:2px solid #243028;color:#2ecc71;font-size:26px;line-height:1;border-radius:12px;padding:8px 14px}
+#fundo{position:fixed;inset:0;background:#000a;z-index:100;display:none}
+#menuLateral{position:fixed;top:0;left:-290px;width:265px;height:100%;background:#121a15;border-right:2px solid #243028;z-index:101;transition:left .25s;padding:20px 14px;overflow-y:auto}
+#menuLateral.aberto{left:0}
+#menuLateral h2{color:#2ecc71;margin-bottom:4px}
+#menuLateral p{color:#888;font-size:13px;margin-bottom:16px}
+#menuLateral button,#menuLateral a{display:block;width:100%;text-align:left;background:#1a231d;color:#eee;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:bold;margin-bottom:8px;text-decoration:none;font-family:Arial,sans-serif}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#121a15;border-top:2px solid #243028;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:98}
+.tabs button,.tabs a{padding:10px 2px;border:0;border-radius:12px;background:transparent;color:#999;font-weight:bold;font-size:12px;text-align:center;text-decoration:none;font-family:Arial,sans-serif}
+.tabs button span,.tabs a span{display:block;font-size:20px;margin-bottom:2px}
+.tabs button.ativo{background:#0b6e4f;color:#fff}
+.card{background:#1a231d;border-radius:16px;padding:16px;margin-bottom:12px}
+label{display:block;color:#aaa;font-size:13px;margin-top:8px}
+input,select{width:100%;padding:12px;border:2px solid #2c3a31;border-radius:12px;background:#121a15;color:#fff;font-size:16px;margin:5px 0}
+button.acao{width:100%;padding:15px;border:0;border-radius:999px;background:#0b6e4f;color:#fff;font-size:16px;font-weight:bold;margin:6px 0}
+button.sec{background:#2c3a31}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prod{background:#1a231d;border:2px solid #243028;border-radius:14px;padding:12px;text-align:left;color:#eee}
+.prod b{display:block;font-size:15px;margin-bottom:4px}
+.prod span{color:#2ecc71;font-weight:bold}
+.prod small{display:block;color:#999;margin-top:3px}
+.prod.baixo{border-color:#e6a817}
+.linha{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #243028;font-size:15px;gap:8px}
+.linha button{background:#2c3a31;color:#fff;border:0;border-radius:8px;padding:6px 10px;margin-left:4px}
+.linha.destaque{font-size:17px}
+.total{font-size:22px;font-weight:bold;text-align:center;color:#2ecc71;margin:10px 0}
+.resultado{background:#121a15;border-radius:12px;padding:12px;text-align:center;line-height:1.7;margin:8px 0}
+.barra{background:#121a15;border-radius:999px;height:18px;overflow:hidden;margin:8px 0}
+.barra div{background:#2ecc71;height:100%;width:0%}
+.oculto{display:none}
+h2{font-size:18px;margin-bottom:10px}
+.aviso{color:#e6a817;font-size:13px}
+.perigo{color:#ff5252;font-size:13px}
+.verde{color:#2ecc71}
+</style>
+</head>
+<body>
+
+<div class="topo">
+<button id="btnMenu" onclick="abrirMenu()">☰</button>
+<h1>📚 Papelaria Gamboa</h1>
+</div>
+
+<div id="fundo" onclick="fecharMenu()"></div>
+<div id="menuLateral">
+<h2>Gestor Gamboa</h2>
+<p id="modoAtual">Modo dono</p>
+<a href="index.html">💱 Float M-Pesa / e-Mola</a>
+<button onclick="aba('Vender');fecharMenu()">🛒 Vender</button>
+<button onclick="aba('Stock');fecharMenu()">📦 Stock e preços mínimos</button>
+<button onclick="aba('Fiado');fecharMenu()">📒 Fiado</button>
+<button onclick="aba('Rel');fecharMenu()">📊 Relatório e despesas</button>
+<button onclick="alternarModo()">👤 Modo funcionário / dono</button>
+<button onclick="mudarPin()">🔑 Mudar PIN do dono</button>
+<button onclick="exportarBackup()">💾 Exportar backup</button>
+<label style="background:#1a231d;border-radius:12px;padding:15px;font-size:16px;font-weight:bold;color:#eee;margin-bottom:8px">📂 Importar backup
+<input type="file" accept=".json" style="display:none" onchange="importarBackup(this)">
+</label>
+<button onclick="fecharMenu()">✖ Fechar menu</button>
+</div>
+
+<div id="abaVender">
+<input id="pesquisa" placeholder="🔍 Pesquisar produto ou serviço..." oninput="mostrarProdutos()">
+<div class="grade" id="grade"></div>
+<div class="card" style="margin-top:12px">
+<h2>🧾 Venda atual</h2>
+<div id="carrinho">Ainda nada escolhido.</div>
+<label>Desconto (MT)</label>
+<input id="desconto" type="number" inputmode="decimal" placeholder="0" oninput="mostrarCarrinho()">
+<div class="total" id="totalVenda">0,00 MT</div>
+<select id="pagamento">
+<option>Dinheiro</option><option>M-Pesa</option><option>e-Mola</option><option>Fiado</option>
+</select>
+<input id="cliente" placeholder="Nome do cliente (só se for fiado)">
+<button class="acao" onclick="fecharVenda()">✅ Fechar venda</button>
+<button class="acao sec" onclick="enviarRecibo(0)">🧾 Enviar recibo da última venda no WhatsApp</button>
+<button class="acao sec" onclick="carrinho=[];$('desconto').value='';mostrarCarrinho()">Limpar</button>
+</div>
+</div>
+
+<div id="abaStock" class="oculto">
+<div class="card">
+<h2>🚚 Entrada de mercadoria</h2>
+<label>Produto</label>
+<select id="entProduto" onchange="previaEntrada()"></select>
+<label>Quantos pacotes/caixas compraste?</label>
+<input id="entPacotes" type="number" inputmode="numeric" placeholder="Ex: 2" oninput="previaEntrada()">
+<label>Quantas unidades vêm em cada pacote?</label>
+<input id="entPorPacote" type="number" inputmode="numeric" placeholder="Ex: 50" oninput="previaEntrada()">
+<label>Unidades soltas/avulsas (se houver)</label>
+<input id="entSoltas" type="number" inputmode="numeric" placeholder="Ex: 10" oninput="previaEntrada()">
+<label>Preço total pago por tudo (MT)</label>
+<input id="entPrecoTotal" type="number" inputmode="decimal" placeholder="Ex: 600" oninput="previaEntrada()">
+<div class="resultado" id="entPrevia">Preenche os campos e eu calculo o custo de cada unidade.</div>
+<button class="acao" onclick="registarEntrada()">✅ Registar entrada no stock</button>
+</div>
+
+<div class="card">
+<h2>➕ Novo produto ou serviço</h2>
+<input id="novoNome" placeholder="Nome">
+<input id="novoCusto" type="number" inputmode="decimal" placeholder="Custo de cada unidade (MT)">
+<input id="novoPreco" type="number" inputmode="decimal" placeholder="Preço de venda de cada um (MT)">
+<input id="novoStock" type="number" inputmode="numeric" placeholder="Stock em unidades (vazio se for serviço)">
+<button class="acao" onclick="adicionar()">Adicionar</button>
+</div>
+<div class="card"><h2>📦 Produtos, serviços e preços mínimos</h2><div id="listaStock"></div></div>
+</div>
+
+<div id="abaFiado" class="oculto">
+<div class="card"><h2>📒 Fiado por cobrar</h2><div id="listaFiado"></div></div>
+</div>
+
+<div id="abaRel" class="oculto">
+<div class="card">
+<h2>💰 Investimento e recuperação</h2>
+<div id="investimento"></div>
+<label>Valor total investido na papelaria (MT)</label>
+<input id="invValor" type="number" inputmode="decimal" placeholder="Ex: 20000">
+<button class="acao" onclick="guardarInvestimento()">Guardar valor investido</button>
+</div>
+
+<div class="card">
+<h2>🎯 Meta de lucro líquido do dia</h2>
+<div id="metaInfo"></div>
+<div class="barra"><div id="metaBarra"></div></div>
+<label>Meta diária (MT)</label>
+<input id="metaValor" type="number" inputmode="decimal" placeholder="Ex: 500">
+<button class="acao" onclick="guardarMeta()">Guardar meta</button>
+</div>
+
+<div class="card"><h2>📊 Resumo</h2><div id="resumo"></div></div>
+<div class="card"><h2>🔐 Fecho de caixa de hoje</h2><div id="caixa"></div></div>
+<div class="card"><h2>🏆 Lucro por produto este mês</h2><div id="porProduto"></div></div>
+
+<div class="card">
+<h2>💸 Nova despesa</h2>
+<label>Categoria</label>
+<select id="despCategoria">
+<option>Renda</option><option>Energia</option><option>Água</option>
+<option>Transporte</option><option>Internet / Recarga</option>
+<option>Salário</option><option>Manutenção</option><option>Outra</option>
+</select>
+<label>Descrição</label>
+<input id="despDescricao" placeholder="Ex: Chapa para comprar stock">
+<label>Valor (MT)</label>
+<input id="despValor" type="number" inputmode="decimal" placeholder="Ex: 100">
+<button class="acao" onclick="adicionarDespesa()">✅ Registar despesa</button>
+<p class="aviso">⚠️ Não registes compra de mercadoria aqui, esse custo já sai no lucro de cada venda e entra no investido.</p>
+</div>
+
+<div class="card"><h2>🧾 Despesas recentes</h2><div id="listaDespesas"></div></div>
+<div class="card"><h2>🕘 Últimas vendas</h2><div id="historico"></div></div>
+</div>
+
+<div class="tabs">
+<a href="index.html"><span>💱</span>Float</a>
+<button id="tabVender" class="ativo" onclick="aba('Vender')"><span>🛒</span>Vender</button>
+<button id="tabStock" onclick="aba('Stock')"><span>📦</span>Stock</button>
+<button id="tabFiado" onclick="aba('Fiado')"><span>📒</span>Fiado</button>
+<button id="tabRel" onclick="aba('Rel')"><span>📊</span>Relatório</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>parseFloat($(id).value)||0;
+const fmt=v=>v.toLocaleString('pt-PT',{minimumFractionDigits:2})+' MT';
+const base=[
+['Cópia A4 P/B',2,5,null,1],['Impressão A4 P/B',4,10,null,1],['Impressão a cores',10,25,null,0],
+['Plastificação A4',25,50,null,1],['Encadernação',40,80,null,0],['Foto tipo passe (4)',40,100,null,1],
+['Digitalização',5,20,null,0],['Digitação por página',0,30,null,0],
+['Caderno A4',55,80,20,0],['Caderno A5',35,50,20,0],['Caneta',8,15,50,0],['Lápis',5,10,50,0],
+['Borracha',5,10,30,0],['Afia-lápis',8,15,30,0],['Régua 30 cm',15,25,20,0],
+['Papel A4 (resma)',280,350,5,0],['Papel A4 (folha)',2,5,200,0],['Envelope',5,10,50,0],
+['Pasta de arquivo',40,60,15,0],['Cola',18,30,15,0],['Tesoura',30,50,10,0],['Calculadora',170,250,5,0]
+].map((p,i)=>({id:i+1,nome:p[0],custo:p[1],preco:p[2],stock:p[3],fav:!!p[4]}));
+let produtos=JSON.parse(localStorage.getItem('gg_pap_produtos')||'null')||base;
+let vendas=JSON.parse(localStorage.getItem('gg_pap_vendas')||'[]');
+let despesas=JSON.parse(localStorage.getItem('gg_pap_despesas')||'[]');
+let investido=parseFloat(localStorage.getItem('gg_pap_investido')||'0');
+let meta=parseFloat(localStorage.getItem('gg_pap_meta')||'0');
+let funcionario=sessionStorage.getItem('gg_pap_func')==='1';
+let carrinho=[];
+function guardar(){
+ localStorage.setItem('gg_pap_produtos',JSON.stringify(produtos));
+ localStorage.setItem('gg_pap_vendas',JSON.stringify(vendas));
+ localStorage.setItem('gg_pap_despesas',JSON.stringify(despesas));
+ localStorage.setItem('gg_pap_investido',investido);
+ localStorage.setItem('gg_pap_meta',meta);
+}
+function abrirMenu(){$('menuLateral').classList.add('aberto');$('fundo').style.display='block'}
+function fecharMenu(){$('menuLateral').classList.remove('aberto');$('fundo').style.display='none'}
+function aba(n){
+ if(funcionario&&n==='Rel'){alert('Relatório só com PIN do dono 🔐');return}
+ ['Vender','Stock','Fiado','Rel'].forEach(x=>{$('aba'+x).classList.toggle('oculto',x!==n);$('tab'+x).classList.toggle('ativo',x===n)});
+ window.scrollTo(0,0);mostrarTudo();
+}
+function alternarModo(){
+ if(!funcionario){funcionario=true;sessionStorage.setItem('gg_pap_func','1');alert('Modo funcionário ativo 👤\nCustos e lucro escondidos.');aba('Vender')}
+ else{
+  const pin=prompt('PIN do dono:');
+  if(pin===(localStorage.getItem('gg_pap_pin')||'1234')){funcionario=false;sessionStorage.removeItem('gg_pap_func');alert('Modo dono ativo ✅');mostrarTudo()}
+  else alert('PIN errado ❌');
+ }
+ fecharMenu();mostrarTudo();
+}
+function mudarPin(){
+ if(funcionario){alert('Só o dono pode mudar o PIN.');return}
+ const atual=prompt('PIN atual:');
+ if(atual!==(localStorage.getItem('gg_pap_pin')||'1234')){alert('PIN atual errado ❌');return}
+ const novo=prompt('Novo PIN (4 números):');
+ if(novo&&novo.length>=4){localStorage.setItem('gg_pap_pin',novo);alert('PIN mudado ✅')}
+}
+function mostrarProdutos(){
+ const q=$('pesquisa').value.toLowerCase();
+ $('grade').innerHTML=[...produtos].sort((a,b)=>(b.fav?1:0)-(a.fav?1:0))
+ .filter(p=>p.nome.toLowerCase().includes(q)).map(p=>
+ `<button class="prod ${p.stock!==null&&p.stock<=5?'baixo':''}" onclick="por(${p.id})"><b>${p.fav?'⭐ ':''}${p.nome}</b><span>${fmt(p.preco)}</span><small>${p.stock===null?'Serviço':'Stock: '+p.stock+(p.stock<=5?' ⚠️ a acabar':'')}</small></button>`).join('');
+}
+function por(id,perguntar=true){
+ const p=produtos.find(x=>x.id===id),item=carrinho.find(x=>x.id===id);
+ let qtd=1;
+ if(perguntar){
+  const r=prompt('Quantos? '+p.nome,'1');
+  if(r===null)return;
+  qtd=parseInt(r)||0;
+  if(qtd<=0)return;
+ }
+ if(p.stock!==null&&p.stock<((item?item.qtd:0)+qtd)){alert('Sem stock suficiente de '+p.nome+'\nStock: '+p.stock);return}
+ item?item.qtd+=qtd:carrinho.push({id,qtd});mostrarCarrinho();
+}
+function tirar(id){const i=carrinho.find(x=>x.id===id);i.qtd--;if(i.qtd<=0)carrinho=carrinho.filter(x=>x.id!==id);mostrarCarrinho()}
+function totalCarrinho(){
+ let total=0;carrinho.forEach(i=>{total+=produtos.find(x=>x.id===i.id).preco*i.qtd});
+ return Math.max(0,total-num('desconto'));
+}
+function mostrarCarrinho(){
+ if(!carrinho.length){$('carrinho').innerHTML='Ainda nada escolhido.';$('totalVenda').textContent=fmt(0);return}
+ $('carrinho').innerHTML=carrinho.map(i=>{const p=produtos.find(x=>x.id===i.id);
+ return `<div class="linha"><span>${p.nome} × ${i.qtd}</span><span>${fmt(p.preco*i.qtd)} <button onclick="tirar(${p.id})">−</button><button onclick="por(${p.id},false)">+</button></span></div>`}).join('');
+ $('totalVenda').textContent=fmt(totalCarrinho());
+}
+function fecharVenda(){
+ if(!carrinho.length){alert('Escolhe pelo menos um item.');return}
+ const pag=$('pagamento').value,cli=$('cliente').value.trim(),desc=num('desconto');
+ if(pag==='Fiado'&&!cli){alert('Escreve o nome do cliente do fiado.');return}
+ let bruto=0,lucro=0;const itens=carrinho.map(i=>{const p=produtos.find(x=>x.id===i.id);
+  if(p.stock!==null)p.stock-=i.qtd;bruto+=p.preco*i.qtd;
+  const l=(p.preco-p.custo)*i.qtd;lucro+=l;
+  return{nome:p.nome,qtd:i.qtd,preco:p.preco,lucro:l}});
+ const total=Math.max(0,bruto-desc);lucro-=desc;
+ vendas.unshift({data:new Date().toISOString(),itens,total,desconto:desc,lucro,pag,cli,pago:pag!=='Fiado'});
+ carrinho=[];$('cliente').value='';$('desconto').value='';guardar();mostrarTudo();
+ alert('Venda guardada ✅ '+fmt(total));
+}
+function enviarRecibo(i){
+ const v=vendas[i];
+ if(!v){alert('Ainda não há venda para enviar.');return}
+ const texto=`🧾 *Papelaria Gamboa*\n${new Date(v.data).toLocaleString('pt-PT')}\n`+
+  v.itens.map(x=>`${x.nome} × ${x.qtd} = ${fmt(x.preco*x.qtd)}`).join('\n')+
+  (v.desconto?`\nDesconto: −${fmt(v.desconto)}`:'')+
+  `\n*Total: ${fmt(v.total)}*\nPagamento: ${v.pag}${v.cli?'\nCliente: '+v.cli:''}\nObrigado! 🙏`;
+ window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank');
+}
+function adicionar(){
+ if(funcionario){alert('Só o dono adiciona produtos.');return}
+ const nome=$('novoNome').value.trim(),preco=parseFloat($('novoPreco').value);
+ if(!nome||!preco){alert('Preenche nome e preço de venda.');return}
+ const st=$('novoStock').value;
+ produtos.push({id:Date.now(),nome,custo:parseFloat($('novoCusto').value)||0,preco,stock:st===''?null:parseInt(st),fav:false});
+ $('novoNome').value=$('novoCusto').value=$('novoPreco').value=$('novoStock').value='';
+ guardar();mostrarTudo();alert('Adicionado ✅');
+}
+function editar(id){
+ const p=produtos.find(x=>x.id===id);
+ const preco=prompt('Preço de venda de cada '+p.nome,p.preco);if(preco===null)return;
+ const custo=prompt('Custo de cada unidade',p.custo);if(custo===null)return;
+ p.preco=parseFloat(preco)||p.preco;p.custo=parseFloat(custo)||0;
+ if(p.stock!==null){const st=prompt('Stock em unidades',p.stock);if(st!==null)p.stock=parseInt(st)||0}
+ guardar();mostrarTudo();
+}
+function apagar(id){const p=produtos.find(x=>x.id===id);if(confirm('Apagar '+p.nome+'?')){produtos=produtos.filter(x=>x.id!==id);guardar();mostrarTudo()}}
+function favorito(id){const p=produtos.find(x=>x.id===id);p.fav=!p.fav;guardar();mostrarTudo()}
+function sugerido(v){return v<20?Math.ceil(v):Math.ceil(v/5)*5}
+function calcEntrada(){
+ const unidades=num('entPacotes')*num('entPorPacote')+num('entSoltas');
+ const total=num('entPrecoTotal');
+ return{unidades,total,custoUnit:unidades>0?total/unidades:0};
+}
+function previaEntrada(){
+ const e=calcEntrada();
+ if(e.unidades<=0||e.total<=0){$('entPrevia').innerHTML='Preenche os campos e eu calculo o custo de cada unidade.';return}
+ $('entPrevia').innerHTML=`Entram <b>${e.unidades} unidades</b><br>
+ Custo de cada uma: <b>${fmt(e.custoUnit)}</b><br>
+ 🚫 mínimo ${fmt(e.custoUnit)} · ✅ saudável ${fmt(sugerido(e.custoUnit*1.3))} · ⭐ ideal ${fmt(sugerido(e.custoUnit*1.5))}`;
+}
+function registarEntrada(){
+ const p=produtos.find(x=>x.id==$('entProduto').value);
+ const e=calcEntrada();
+ if(!p){alert('Escolhe o produto.');return}
+ if(e.unidades<=0||e.total<=0){alert('Preenche as quantidades e o preço total pago.');return}
+ if(p.stock===null)p.stock=0;
+ const stockAntigo=p.stock;
+ p.custo=stockAntigo>0?(p.custo*stockAntigo+e.total)/(stockAntigo+e.unidades):e.custoUnit;
+ p.stock+=e.unidades;
+ investido+=e.total;
+ $('entPacotes').value=$('entPorPacote').value=$('entSoltas').value=$('entPrecoTotal').value='';
+ guardar();mostrarTudo();
+ alert(`Entrada registada ✅\n${p.nome}: +${e.unidades} unidades\nStock agora: ${p.stock}\nCusto de cada uma: ${fmt(p.custo)}\nInvestido total: ${fmt(investido)}`);
+}
+function mostrarSelectEntrada(){
+ const atual=$('entProduto').value;
+ $('entProduto').innerHTML=produtos.filter(p=>p.stock!==null)
+  .map(p=>`<option value="${p.id}">${p.nome} (stock: ${p.stock})</option>`).join('');
+ if(atual)$('entProduto').value=atual;
+}
+function mostrarStock(){
+ $('listaStock').innerHTML=produtos.map(p=>{
+  if(funcionario)return `<div class="linha"><span><b>${p.nome}</b><br><small>venda ${fmt(p.preco)}${p.stock===null?' · serviço':' · stock '+p.stock+' unidades'}</small></span></div>`;
+  const saudavel=sugerido(p.custo*1.3),ideal=sugerido(p.custo*1.5);
+  const alerta=p.custo>0&&p.preco<saudavel;
+  return `<div class="linha"><span><b>${p.fav?'⭐ ':''}${p.nome}</b><br>
+  <small>custo de cada um ${fmt(p.custo)} · venda ${fmt(p.preco)}${p.stock===null?' · serviço':' · stock '+p.stock+' unidades'}</small><br>
+  <small>🚫 mínimo ${fmt(p.custo)} · ✅ saudável ${fmt(saudavel)} · ⭐ ideal ${fmt(ideal)}</small>
+  ${alerta?'<br><span class="perigo">⚠️ Preço abaixo do mínimo saudável!</span>':''}
+  ${p.stock!==null&&p.stock<=5?'<br><span class="aviso">⚠️ Stock baixo</span>':''}</span>
+  <span><button onclick="favorito(${p.id})">⭐</button><button onclick="editar(${p.id})">Editar</button><button onclick="apagar(${p.id})">🗑</button></span></div>`}).join('');
+}
+function mostrarFiado(){
+ const f=vendas.map((v,i)=>({v,i})).filter(x=>x.v.pag==='Fiado'&&!x.v.pago);
+ $('listaFiado').innerHTML=f.length?f.map(x=>`<div class="linha"><span><b>${x.v.cli}</b><br><small>${new Date(x.v.data).toLocaleDateString('pt-PT')}</small></span><span>${fmt(x.v.total)} <button onclick="vendas[${x.i}].pago=true;guardar();mostrarTudo()">Pagou ✅</button></span></div>`).join(''):'Ninguém deve nada 🎉';
+}
+function adicionarDespesa(){
+ const valor=num('despValor');
+ if(valor<=0){alert('Escreve o valor da despesa.');return}
+ despesas.unshift({data:new Date().toISOString(),categoria:$('despCategoria').value,descricao:$('despDescricao').value.trim(),valor});
+ $('despDescricao').value=$('despValor').value='';
+ guardar();mostrarTudo();alert('Despesa registada ✅ '+fmt(valor));
+}
+function apagarDespesa(i){if(confirm('Apagar esta despesa?')){despesas.splice(i,1);guardar();mostrarTudo()}}
+function mostrarDespesas(){
+ $('listaDespesas').innerHTML=despesas.length?despesas.slice(0,20).map((d,i)=>
+ `<div class="linha"><span><b>${d.categoria}</b>${d.descricao?' · '+d.descricao:''}<br><small>${new Date(d.data).toLocaleDateString('pt-PT')}</small></span><span class="perigo">−${fmt(d.valor)} <button onclick="apagarDespesa(${i})">🗑</button></span></div>`).join('')
+ :'Ainda sem despesas registadas.';
+}
+function guardarInvestimento(){
+ const v=num('invValor');
+ if(v<=0){alert('Escreve o valor investido.');return}
+ investido=v;$('invValor').value='';guardar();mostrarTudo();alert('Investimento guardado ✅ '+fmt(investido));
+}
+function guardarMeta(){
+ const v=num('metaValor');
+ if(v<=0){alert('Escreve a meta diária.');return}
+ meta=v;$('metaValor').value='';guardar();mostrarTudo();alert('Meta guardada 🎯 '+fmt(meta)+' por dia');
+}
+function exportarBackup(){
+ const dados={produtos,vendas,despesas,investido,meta,data:new Date().toISOString()};
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(dados,null,2)],{type:'application/json'}));
+ a.download='backup-papelaria-gamboa.json';a.click();
+}
+function importarBackup(input){
+ const f=input.files[0];if(!f)return;
+ if(!confirm('Importar vai substituir os dados atuais da papelaria. Continuar?'))return;
+ f.text().then(t=>{
+  try{
+   const d=JSON.parse(t);
+   produtos=d.produtos||produtos;vendas=d.vendas||[];despesas=d.despesas||[];
+   investido=d.investido||0;meta=d.meta||0;
+   guardar();mostrarTudo();alert('Backup importado ✅');
+  }catch(e){alert('Ficheiro inválido ❌')}
+ });
+}
+function mostrarRel(){
+ const hoje=new Date().toDateString(),mes=new Date().getMonth(),ano=new Date().getFullYear();
+ const ehHoje=v=>new Date(v.data).toDateString()===hoje;
+ const ehMes=v=>{const x=new Date(v.data);return x.getMonth()===mes&&x.getFullYear()===ano};
+ const somaV=f=>vendas.filter(f).reduce((a,v)=>({t:a.t+v.total,l:a.l+v.lucro}),{t:0,l:0});
+ const somaD=f=>despesas.filter(f).reduce((a,d)=>a+d.valor,0);
+ const d=somaV(ehHoje),m=somaV(ehMes),tudo=somaV(()=>true);
+ const despHoje=somaD(ehHoje),despMes=somaD(ehMes),despTudo=somaD(()=>true);
+ const liqHoje=d.l-despHoje,liqMes=m.l-despMes,liqTudo=tudo.l-despTudo;
+ const fiado=vendas.filter(v=>v.pag==='Fiado'&&!v.pago).reduce((a,v)=>a+v.total,0);
+
+ const falta=investido-liqTudo;
+ const pct=investido>0?Math.max(0,Math.min(100,liqTudo/investido*100)):0;
+ $('investimento').innerHTML=`
+ <div class="linha"><span>Valor investido</span><b>${fmt(investido)}</b></div>
+ <div class="linha"><span>Ganho líquido total até hoje</span><b class="${liqTudo>=0?'verde':'perigo'}">${fmt(liqTudo)}</b></div>
+ <div class="linha"><span>Ganho líquido de hoje</span><b class="${liqHoje>=0?'verde':'perigo'}">${fmt(liqHoje)}</b></div>
+ <div class="barra"><div style="width:${pct}%"></div></div>
+ <div class="linha destaque"><span>${investido<=0?'Escreve o valor investido para acompanhar a recuperação.':falta>0?'⏳ Ainda faltam <b>'+fmt(falta)+'</b> para recuperar o investimento ('+pct.toFixed(1)+'%)':'🎉 Investimento recuperado! Já estás a ganhar <b>'+fmt(-falta)+'</b> acima do investido.'}</span></div>`;
+
+ const pctMeta=meta>0?Math.max(0,Math.min(100,liqHoje/meta*100)):0;
+ $('metaInfo').innerHTML=meta>0
+  ?`Hoje: <b>${fmt(liqHoje)}</b> de <b>${fmt(meta)}</b> (${pctMeta.toFixed(0)}%)${liqHoje>=meta?' 🎉 Meta alcançada!':' · faltam '+fmt(meta-liqHoje)}`
+  :'Ainda sem meta. Escreve uma meta diária abaixo.';
+ $('metaBarra').style.width=pctMeta+'%';
+
+ $('resumo').innerHTML=`
+ <div class="linha"><span>Hoje vendeu</span><b>${fmt(d.t)}</b></div>
+ <div class="linha"><span>Lucro das vendas de hoje</span><b>${fmt(d.l)}</b></div>
+ <div class="linha"><span>Despesas de hoje</span><b class="perigo">−${fmt(despHoje)}</b></div>
+ <div class="linha destaque"><span><b>Ganho líquido de hoje</b></span><b class="${liqHoje>=0?'verde':'perigo'}">${fmt(liqHoje)}</b></div>
+ <div class="linha"><span>Este mês vendeu</span><b>${fmt(m.t)}</b></div>
+ <div class="linha"><span>Lucro das vendas do mês</span><b>${fmt(m.l)}</b></div>
+ <div class="linha"><span>Despesas do mês</span><b class="perigo">−${fmt(despMes)}</b></div>
+ <div class="linha destaque"><span><b>Ganho líquido do mês</b></span><b class="${liqMes>=0?'verde':'perigo'}">${fmt(liqMes)}</b></div>
+ <div class="linha destaque"><span><b>Ganho líquido total</b></span><b class="${liqTudo>=0?'verde':'perigo'}">${fmt(liqTudo)}</b></div>
+ <div class="linha"><span>Fiado por cobrar</span><b>${fmt(fiado)}</b></div>`;
+
+ const caixa={Dinheiro:0,'M-Pesa':0,'e-Mola':0,Fiado:0};
+ vendas.filter(ehHoje).forEach(v=>{caixa[v.pag]=(caixa[v.pag]||0)+v.total});
+ $('caixa').innerHTML=Object.keys(caixa).map(k=>
+  `<div class="linha"><span>${k==='Dinheiro'?'💵':k==='M-Pesa'?'🔴':k==='e-Mola'?'🟡':'📒'} ${k}</span><b>${fmt(caixa[k])}</b></div>`).join('')
+  +'<p class="aviso">Confere estes valores com o dinheiro e os saldos reais ao fechar o dia.</p>';
+
+ const mapa={};
+ vendas.filter(ehMes).forEach(v=>v.itens.forEach(i=>{
+  if(!mapa[i.nome])mapa[i.nome]={qtd:0,vendeu:0,lucro:0};
+  mapa[i.nome].qtd+=i.qtd;mapa[i.nome].vendeu+=i.preco*i.qtd;mapa[i.nome].lucro+=i.lucro||0;
+ }));
+ const ranking=Object.entries(mapa).sort((a,b)=>b[1].lucro-a[1].lucro);
+ $('porProduto').innerHTML=ranking.length?ranking.map(([nome,x],i)=>
+  `<div class="linha"><span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'•'} <b>${nome}</b><br><small>${x.qtd} vendidos · entrou ${fmt(x.vendeu)}</small></span><b class="verde">+${fmt(x.lucro)}</b></div>`).join('')
+  :'Ainda sem vendas este mês.';
+
+ $('historico').innerHTML=vendas.slice(0,20).map((v,i)=>`<div class="linha"><span>${new Date(v.data).toLocaleString('pt-PT')}<br><small>${v.itens.map(x=>x.nome+' ×'+x.qtd).join(', ')} · ${v.pag}${v.cli?' · '+v.cli:''}</small></span><span><b>${fmt(v.total)}</b> <button onclick="enviarRecibo(${i})">🧾</button></span></div>`).join('')||'Ainda sem vendas.';
+}
+function mostrarTudo(){
+ $('modoAtual').textContent=funcionario?'Modo funcionário 👤':'Modo dono';
+ mostrarProdutos();mostrarCarrinho();mostrarSelectEntrada();previaEntrada();
+ mostrarStock();mostrarFiado();mostrarDespesas();mostrarRel();
+}
+guardar();mostrarTudo();
+</script>
+</body>
+</html>
