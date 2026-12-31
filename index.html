@@ -16,7 +16,7 @@ body{margin:0 auto;background:var(--fundo);color:var(--texto);padding:14px;max-w
 h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 12px}
 .card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px;margin:14px 0}
 label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
-input,textarea{width:100%;padding:13px;font-size:17px;border-radius:10px;border:1px solid var(--borda);background:var(--fundo);color:var(--texto)}
+input,textarea,select{width:100%;padding:13px;font-size:17px;border-radius:10px;border:1px solid var(--borda);background:var(--fundo);color:var(--texto)}
 .total{display:flex;justify-content:space-between;font-size:17px;margin:14px 0;font-weight:700}
 .btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--principal);color:#fff;font-size:16px;font-weight:700;margin-top:8px}
 .btn-sec{width:100%;padding:12px;border:1px solid var(--borda);border-radius:12px;background:transparent;color:var(--texto);font-size:15px;margin-top:8px}
@@ -52,6 +52,25 @@ a{color:var(--verde)}
 #ecraPin{display:none;position:fixed;inset:0;background:var(--fundo);z-index:80;padding:36px 20px;text-align:center}
 #ecraPin .teclado{max-width:340px;margin:12px auto}
 .relatorio{display:none}
+.papTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border:1px solid var(--borda);border-radius:14px;padding:6px;margin:14px 0;position:sticky;top:8px;z-index:20}
+.papTabs button{padding:10px 2px;border:0;border-radius:10px;background:transparent;color:var(--sub);font-weight:700;font-size:12px}
+.papTabs button span{display:block;font-size:19px;margin-bottom:2px}
+.papTabs button.ativo{background:var(--principal);color:#fff}
+.papGrade{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.papProd{background:var(--card);border:2px solid var(--borda);border-radius:14px;padding:12px;text-align:left;color:var(--texto)}
+.papProd b{display:block;font-size:15px;margin-bottom:4px}
+.papProd span{color:var(--verde);font-weight:700}
+.papProd small{display:block;color:var(--sub);margin-top:3px}
+.papProd.baixo{border-color:#e6a817}
+.papLinha{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--borda);font-size:15px;gap:8px}
+.papLinha button{background:var(--fundo);color:var(--texto);border:1px solid var(--borda);border-radius:8px;padding:6px 10px;margin-left:4px}
+.papLinha.destaque2{font-size:17px}
+.papTotal{font-size:22px;font-weight:800;text-align:center;color:var(--verde);margin:10px 0}
+.papResultado{background:var(--fundo);border-radius:12px;padding:12px;text-align:center;line-height:1.7;margin:8px 0}
+.oculto{display:none}
+.papAviso{color:#e6a817;font-size:13px}
+.papPerigo{color:#ff5252}
+.papVerde{color:var(--verde)}
 @media print{body>*{display:none!important}.relatorio{display:block!important;color:#000;padding:10px}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid #999;padding:7px;text-align:left}.assinatura{margin-top:56px;display:flex;justify-content:space-between}.assinatura div{border-top:1px solid #000;padding-top:6px;width:42%;text-align:center}}
 </style>
 </head>
@@ -105,7 +124,8 @@ a{color:var(--verde)}
       <div style="color:var(--sub);font-size:13px">Gestor Gamboa</div>
     </div>
   </div>
-  <button onclick="mudarEcra('hoje')">🏠&nbsp; Hoje</button>
+  <button onclick="mudarEcra('hoje')">💱&nbsp; Float · Hoje</button>
+  <button onclick="mudarEcra('papelaria')">📚&nbsp; Papelaria</button>
   <button class="so-dono" onclick="mudarEcra('historico')">📅&nbsp; Histórico e gráfico</button>
   <button class="so-dono" onclick="mudarEcra('relatorios')">📊&nbsp; Relatórios e imprimir</button>
   <button class="so-dono" onclick="mudarEcra('definicoes')">⚙️&nbsp; Definições</button>
@@ -197,6 +217,103 @@ a{color:var(--verde)}
   </div>
 </section>
 
+<section class="ecra" id="ecra-papelaria">
+  <div class="papTabs">
+    <button id="papTabVender" class="ativo" onclick="papAba('Vender')"><span>🛒</span>Vender</button>
+    <button id="papTabStock" onclick="papAba('Stock')"><span>📦</span>Stock</button>
+    <button id="papTabFiado" onclick="papAba('Fiado')"><span>📒</span>Fiado</button>
+    <button id="papTabRel" onclick="papAba('Rel')"><span>📊</span>Relatório</button>
+  </div>
+
+  <div id="papVender">
+    <input id="papPesquisa" placeholder="🔍 Pesquisar produto ou serviço..." oninput="papMostrarProdutos()">
+    <div class="papGrade" id="papGrade"></div>
+    <div class="card">
+      <h2>🧾 Venda atual</h2>
+      <div id="papCarrinho">Ainda nada escolhido.</div>
+      <label>Desconto (MT)</label>
+      <input id="papDesconto" type="number" inputmode="decimal" placeholder="0" oninput="papMostrarCarrinho()">
+      <div class="papTotal" id="papTotalVenda">0,00 MT</div>
+      <select id="papPagamento">
+        <option>Dinheiro</option><option>M-Pesa</option><option>e-Mola</option><option>Fiado</option>
+      </select>
+      <input id="papCliente" placeholder="Nome do cliente (só se for fiado)" style="margin-top:8px">
+      <button class="btn" onclick="papFecharVenda()">✅ Fechar venda</button>
+      <button class="btn-sec" onclick="papEnviarRecibo(0)">🧾 Enviar recibo da última venda no WhatsApp</button>
+      <button class="btn-sec" onclick="papCarrinhoItens=[];$('papDesconto').value='';papMostrarCarrinho()">Limpar</button>
+    </div>
+  </div>
+
+  <div id="papStock" class="oculto">
+    <div class="card">
+      <h2>🚚 Entrada de mercadoria</h2>
+      <label>Produto</label>
+      <select id="papEntProduto" onchange="papPreviaEntrada()"></select>
+      <label>Quantos pacotes/caixas compraste?</label>
+      <input id="papEntPacotes" type="number" inputmode="numeric" placeholder="Ex: 2" oninput="papPreviaEntrada()">
+      <label>Quantas unidades vêm em cada pacote?</label>
+      <input id="papEntPorPacote" type="number" inputmode="numeric" placeholder="Ex: 50" oninput="papPreviaEntrada()">
+      <label>Unidades soltas/avulsas (se houver)</label>
+      <input id="papEntSoltas" type="number" inputmode="numeric" placeholder="Ex: 10" oninput="papPreviaEntrada()">
+      <label>Preço total pago por tudo (MT)</label>
+      <input id="papEntPrecoTotal" type="number" inputmode="decimal" placeholder="Ex: 600" oninput="papPreviaEntrada()">
+      <div class="papResultado" id="papEntPrevia">Preenche os campos e eu calculo o custo de cada unidade.</div>
+      <button class="btn" onclick="papRegistarEntrada()">✅ Registar entrada no stock</button>
+    </div>
+    <div class="card">
+      <h2>➕ Novo produto ou serviço</h2>
+      <input id="papNovoNome" placeholder="Nome">
+      <input id="papNovoCusto" type="number" inputmode="decimal" placeholder="Custo de cada unidade (MT)" style="margin-top:8px">
+      <input id="papNovoPreco" type="number" inputmode="decimal" placeholder="Preço de venda de cada um (MT)" style="margin-top:8px">
+      <input id="papNovoStock" type="number" inputmode="numeric" placeholder="Stock em unidades (vazio se for serviço)" style="margin-top:8px">
+      <button class="btn" onclick="papAdicionar()">Adicionar</button>
+    </div>
+    <div class="card"><h2>📦 Produtos, serviços e preços mínimos</h2><div id="papListaStock"></div></div>
+  </div>
+
+  <div id="papFiado" class="oculto">
+    <div class="card"><h2>📒 Fiado por cobrar</h2><div id="papListaFiado"></div></div>
+  </div>
+
+  <div id="papRel" class="oculto">
+    <div class="card">
+      <h2>💰 Investimento e recuperação</h2>
+      <div id="papInvestimento"></div>
+      <label>Valor total investido na papelaria (MT)</label>
+      <input id="papInvValor" type="number" inputmode="decimal" placeholder="Ex: 20000">
+      <button class="btn" onclick="papGuardarInvestimento()">Guardar valor investido</button>
+    </div>
+    <div class="card">
+      <h2>🎯 Meta de lucro líquido do dia</h2>
+      <div id="papMetaInfo"></div>
+      <div class="barra" style="margin:8px 0"><div id="papMetaBarra"></div></div>
+      <label>Meta diária (MT)</label>
+      <input id="papMetaValor" type="number" inputmode="decimal" placeholder="Ex: 500">
+      <button class="btn" onclick="papGuardarMeta()">Guardar meta</button>
+    </div>
+    <div class="card"><h2>📊 Resumo da papelaria</h2><div id="papResumo"></div></div>
+    <div class="card"><h2>🔐 Fecho de caixa de hoje</h2><div id="papCaixa"></div></div>
+    <div class="card"><h2>🏆 Lucro por produto este mês</h2><div id="papPorProduto"></div></div>
+    <div class="card">
+      <h2>💸 Nova despesa</h2>
+      <label>Categoria</label>
+      <select id="papDespCategoria">
+        <option>Renda</option><option>Energia</option><option>Água</option>
+        <option>Transporte</option><option>Internet / Recarga</option>
+        <option>Salário</option><option>Manutenção</option><option>Outra</option>
+      </select>
+      <label>Descrição</label>
+      <input id="papDespDescricao" placeholder="Ex: Chapa para comprar stock">
+      <label>Valor (MT)</label>
+      <input id="papDespValor" type="number" inputmode="decimal" placeholder="Ex: 100">
+      <button class="btn" onclick="papAdicionarDespesa()">✅ Registar despesa</button>
+      <p class="papAviso">⚠️ Não registes compra de mercadoria aqui, esse custo já sai no lucro de cada venda e entra no investido.</p>
+    </div>
+    <div class="card"><h2>🧾 Despesas recentes</h2><div id="papListaDespesas"></div></div>
+    <div class="card"><h2>🕘 Últimas vendas</h2><div id="papHistorico"></div></div>
+  </div>
+</section>
+
 <section class="ecra" id="ecra-historico">
   <div class="card">
     <h2>📈 Comissão dos últimos 30 dias</h2>
@@ -243,7 +360,7 @@ a{color:var(--verde)}
   </div>
   <div class="card">
     <h2>⚙️ Dados e segurança</h2>
-    <button class="btn-sec" onclick="exportarDados()">⬇ Exportar cópia</button>
+    <button class="btn-sec" onclick="exportarDados()">⬇ Exportar cópia (float + papelaria)</button>
     <button class="btn-sec" onclick="document.getElementById('ficheiroImportar').click()">⬆ Importar cópia</button>
     <input type="file" id="ficheiroImportar" accept=".json" style="display:none" onchange="importarDados(this)">
     <button class="btn-sec" onclick="apagarTudo()">Apagar dados</button>
@@ -290,7 +407,6 @@ else if(comissoes.mes!==mesAtual){
 }
 localStorage.setItem('comissoes',JSON.stringify(comissoes));
 
-/* Janelas próprias */
 let resolverModal=null;
 function confirmarModal(titulo,texto){
   $('modalTitulo').textContent=titulo;
@@ -373,7 +489,6 @@ async function pedirPin(){
   if(tentativa!==pin){ mostrarToast('Código errado'); return false; }
   return true;
 }
-
 function mostrarToast(msg){
   const t=$('toast'); t.textContent=msg; t.classList.add('mostrar');
   setTimeout(function(){ t.classList.remove('mostrar'); },2600);
@@ -387,12 +502,13 @@ function fecharMenu(){
   $('fundoMenu').style.display='none';
 }
 function mudarEcra(nome){
-  ['hoje','historico','relatorios','definicoes'].forEach(function(e){
+  ['hoje','papelaria','historico','relatorios','definicoes'].forEach(function(e){
     $('ecra-'+e).classList.toggle('ativo',e===nome);
   });
   fecharMenu();
   window.scrollTo(0,0);
   if(nome==='historico') desenharGrafico();
+  if(nome==='papelaria') papMostrarTudo();
 }
 function guardarNome(){
   const nome=$('nomeNegocioInput').value.trim();
@@ -649,8 +765,6 @@ function imprimirRelatorio(periodo){
     +'<div class="assinatura"><div>Responsável pelo fecho</div><div>Conferido por</div></div>';
   window.print();
 }
-
-/* Confirmar e fechar */
 function getConfirmacoes(){
   let c={};
   try{ c=JSON.parse(localStorage.getItem('confirmacoes'))||{}; }catch(e){}
@@ -716,8 +830,6 @@ async function alterarPin(){
   localStorage.setItem('pinEmergencia',novo);
   mostrarToast('Código mudado ✓');
 }
-
-/* Modo claro ou escuro */
 function aplicarTema(){
   const tema=localStorage.getItem('tema')||'escuro';
   if(tema==='claro') document.documentElement.setAttribute('data-tema','claro');
@@ -729,8 +841,6 @@ function alternarTema(){
   localStorage.setItem('tema',atual==='claro'?'escuro':'claro');
   aplicarTema();
 }
-
-/* Modo funcionário */
 function aplicarModo(){
   const ativo=localStorage.getItem('modoFuncionario')==='1';
   document.querySelectorAll('.so-dono').forEach(function(el){
@@ -741,7 +851,8 @@ function aplicarModo(){
     : '👤 Ativar modo funcionário';
   $('btnSairFuncionario').style.display=ativo?'':'none';
   $('itemSairFuncionario').style.display=ativo?'':'none';
-  if(ativo) mudarEcra('hoje');
+  if(ativo && !$('ecra-papelaria').classList.contains('ativo')) mudarEcra('hoje');
+  if(typeof papMostrarTudo==='function') papMostrarTudo();
 }
 async function alternarModoFuncionario(){
   const ativo=localStorage.getItem('modoFuncionario')==='1';
@@ -750,14 +861,12 @@ async function alternarModoFuncionario(){
     if(!(await pedirPin())) return;
     localStorage.setItem('modoFuncionario','0');
   } else {
-    const ok=await confirmarModal('Modo funcionário','Comissões, histórico, relatórios e definições ficam escondidos. Para sair pede o código.');
+    const ok=await confirmarModal('Modo funcionário','Comissões, histórico, relatórios, definições e lucro da papelaria ficam escondidos. Para sair pede o código.');
     if(!ok) return;
     localStorage.setItem('modoFuncionario','1');
   }
   aplicarModo();
 }
-
-/* Instalar como app */
 let eventoInstalar=null;
 window.addEventListener('beforeinstallprompt',function(e){
   e.preventDefault();
@@ -768,9 +877,7 @@ function instalarApp(){
   if(eventoInstalar) eventoInstalar.prompt();
   else mostrarToast('No menu do navegador escolhe Adicionar ao ecrã inicial');
 }
-
-/* Cópia de segurança */
-const CHAVES=['dias','diaAtual','comissoes','limiteFloat','ultimoFecho','confirmacoes','pinEmergencia','metaComissoes','ultimaCopia','modoFuncionario','tema','nomeNegocio'];
+const CHAVES=['dias','diaAtual','comissoes','limiteFloat','ultimoFecho','confirmacoes','pinEmergencia','metaComissoes','ultimaCopia','modoFuncionario','tema','nomeNegocio','gg_pap_produtos','gg_pap_vendas','gg_pap_despesas','gg_pap_investido','gg_pap_meta'];
 function exportarDados(){
   const dados={};
   CHAVES.forEach(function(k){ dados[k]=localStorage.getItem(k); });
@@ -804,7 +911,7 @@ async function importarDados(input){
   input.value='';
 }
 async function apagarTudo(){
-  const ok1=await confirmarModal('Apagar dados','Apagar TODOS os dados? Isto não tem volta.');
+  const ok1=await confirmarModal('Apagar dados','Apagar TODOS os dados, float e papelaria? Isto não tem volta.');
   if(!ok1) return;
   const ok2=await confirmarModal('Tens a certeza?','Exportaste a cópia de segurança?');
   if(!ok2) return;
@@ -812,8 +919,6 @@ async function apagarTudo(){
   sessionStorage.removeItem('ggAberto');
   location.reload();
 }
-
-/* Formatação dos valores em MT */
 function prepararFormatacao(){
   document.querySelectorAll('.dinheiro').forEach(function(el){
     el.addEventListener('blur',function(){
@@ -828,6 +933,266 @@ function formatarTodos(){
   document.querySelectorAll('.dinheiro').forEach(function(el){
     if(el.value.trim()!=='') el.value=fmt(parseNum(el.value));
   });
+}
+
+/* ===== PAPELARIA ===== */
+const fmtP=v=>fmt(v)+' MT';
+const numP=id=>parseFloat($(id).value)||0;
+const papBase=[
+['Cópia A4 P/B',2,5,null,1],['Impressão A4 P/B',4,10,null,1],['Impressão a cores',10,25,null,0],
+['Plastificação A4',25,50,null,1],['Encadernação',40,80,null,0],['Foto tipo passe (4)',40,100,null,1],
+['Digitalização',5,20,null,0],['Digitação por página',0,30,null,0],
+['Caderno A4',55,80,20,0],['Caderno A5',35,50,20,0],['Caneta',8,15,50,0],['Lápis',5,10,50,0],
+['Borracha',5,10,30,0],['Afia-lápis',8,15,30,0],['Régua 30 cm',15,25,20,0],
+['Papel A4 (resma)',280,350,5,0],['Papel A4 (folha)',2,5,200,0],['Envelope',5,10,50,0],
+['Pasta de arquivo',40,60,15,0],['Cola',18,30,15,0],['Tesoura',30,50,10,0],['Calculadora',170,250,5,0]
+].map(function(p,i){return{id:i+1,nome:p[0],custo:p[1],preco:p[2],stock:p[3],fav:!!p[4]}});
+let papProdutos=JSON.parse(localStorage.getItem('gg_pap_produtos')||'null')||papBase;
+let papVendas=JSON.parse(localStorage.getItem('gg_pap_vendas')||'[]');
+let papDespesas=JSON.parse(localStorage.getItem('gg_pap_despesas')||'[]');
+let papInvestido=parseFloat(localStorage.getItem('gg_pap_investido')||'0');
+let papMeta=parseFloat(localStorage.getItem('gg_pap_meta')||'0');
+let papCarrinhoItens=[];
+function papFuncionario(){return localStorage.getItem('modoFuncionario')==='1'}
+function papGuardar(){
+  localStorage.setItem('gg_pap_produtos',JSON.stringify(papProdutos));
+  localStorage.setItem('gg_pap_vendas',JSON.stringify(papVendas));
+  localStorage.setItem('gg_pap_despesas',JSON.stringify(papDespesas));
+  localStorage.setItem('gg_pap_investido',papInvestido);
+  localStorage.setItem('gg_pap_meta',papMeta);
+}
+function papAba(n){
+  if(papFuncionario()&&n==='Rel'){mostrarToast('Relatório só com código do dono 🔐');return}
+  ['Vender','Stock','Fiado','Rel'].forEach(function(x){
+    $('pap'+x).classList.toggle('oculto',x!==n);
+    $('papTab'+x).classList.toggle('ativo',x===n);
+  });
+  window.scrollTo(0,0);papMostrarTudo();
+}
+function papMostrarProdutos(){
+  const q=$('papPesquisa').value.toLowerCase();
+  $('papGrade').innerHTML=papProdutos.slice().sort(function(a,b){return (b.fav?1:0)-(a.fav?1:0)})
+  .filter(function(p){return p.nome.toLowerCase().indexOf(q)>=0}).map(function(p){
+    return '<button class="papProd '+(p.stock!==null&&p.stock<=5?'baixo':'')+'" onclick="papPor('+p.id+')"><b>'+(p.fav?'⭐ ':'')+p.nome+'</b><span>'+fmtP(p.preco)+'</span><small>'+(p.stock===null?'Serviço':'Stock: '+p.stock+(p.stock<=5?' ⚠️ a acabar':''))+'</small></button>';
+  }).join('');
+}
+function papPor(id,perguntar){
+  if(perguntar===undefined)perguntar=true;
+  const p=papProdutos.find(function(x){return x.id===id});
+  const item=papCarrinhoItens.find(function(x){return x.id===id});
+  let qtd=1;
+  if(perguntar){
+    const r=prompt('Quantos? '+p.nome,'1');
+    if(r===null)return;
+    qtd=parseInt(r)||0;
+    if(qtd<=0)return;
+  }
+  if(p.stock!==null&&p.stock<((item?item.qtd:0)+qtd)){alert('Sem stock suficiente de '+p.nome+'\nStock: '+p.stock);return}
+  if(item)item.qtd+=qtd;else papCarrinhoItens.push({id:id,qtd:qtd});
+  papMostrarCarrinho();
+}
+function papTirar(id){
+  const i=papCarrinhoItens.find(function(x){return x.id===id});
+  i.qtd--;
+  if(i.qtd<=0)papCarrinhoItens=papCarrinhoItens.filter(function(x){return x.id!==id});
+  papMostrarCarrinho();
+}
+function papTotalCarrinho(){
+  let total=0;
+  papCarrinhoItens.forEach(function(i){total+=papProdutos.find(function(x){return x.id===i.id}).preco*i.qtd});
+  return Math.max(0,total-numP('papDesconto'));
+}
+function papMostrarCarrinho(){
+  if(!papCarrinhoItens.length){$('papCarrinho').innerHTML='Ainda nada escolhido.';$('papTotalVenda').textContent=fmtP(0);return}
+  $('papCarrinho').innerHTML=papCarrinhoItens.map(function(i){
+    const p=papProdutos.find(function(x){return x.id===i.id});
+    return '<div class="papLinha"><span>'+p.nome+' × '+i.qtd+'</span><span>'+fmtP(p.preco*i.qtd)+' <button onclick="papTirar('+p.id+')">−</button><button onclick="papPor('+p.id+',false)">+</button></span></div>';
+  }).join('');
+  $('papTotalVenda').textContent=fmtP(papTotalCarrinho());
+}
+function papFecharVenda(){
+  if(!papCarrinhoItens.length){alert('Escolhe pelo menos um item.');return}
+  const pag=$('papPagamento').value,cli=$('papCliente').value.trim(),desc=numP('papDesconto');
+  if(pag==='Fiado'&&!cli){alert('Escreve o nome do cliente do fiado.');return}
+  let bruto=0,lucro=0;
+  const itens=papCarrinhoItens.map(function(i){
+    const p=papProdutos.find(function(x){return x.id===i.id});
+    if(p.stock!==null)p.stock-=i.qtd;
+    bruto+=p.preco*i.qtd;
+    const l=(p.preco-p.custo)*i.qtd;lucro+=l;
+    return{nome:p.nome,qtd:i.qtd,preco:p.preco,lucro:l};
+  });
+  const total=Math.max(0,bruto-desc);lucro-=desc;
+  papVendas.unshift({data:new Date().toISOString(),itens:itens,total:total,desconto:desc,lucro:lucro,pag:pag,cli:cli,pago:pag!=='Fiado'});
+  papCarrinhoItens=[];$('papCliente').value='';$('papDesconto').value='';
+  papGuardar();papMostrarTudo();
+  mostrarToast('Venda guardada ✓ '+fmtP(total));
+}
+function papEnviarRecibo(i){
+  const v=papVendas[i];
+  if(!v){alert('Ainda não há venda para enviar.');return}
+  const texto='🧾 *Papelaria Gamboa*\n'+new Date(v.data).toLocaleString('pt-PT')+'\n'+
+    v.itens.map(function(x){return x.nome+' × '+x.qtd+' = '+fmtP(x.preco*x.qtd)}).join('\n')+
+    (v.desconto?'\nDesconto: −'+fmtP(v.desconto):'')+
+    '\n*Total: '+fmtP(v.total)+'*\nPagamento: '+v.pag+(v.cli?'\nCliente: '+v.cli:'')+'\nObrigado! 🙏';
+  window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank');
+}
+function papAdicionar(){
+  if(papFuncionario()){alert('Só o dono adiciona produtos.');return}
+  const nome=$('papNovoNome').value.trim(),preco=parseFloat($('papNovoPreco').value);
+  if(!nome||!preco){alert('Preenche nome e preço de venda.');return}
+  const st=$('papNovoStock').value;
+  papProdutos.push({id:Date.now(),nome:nome,custo:parseFloat($('papNovoCusto').value)||0,preco:preco,stock:st===''?null:parseInt(st),fav:false});
+  $('papNovoNome').value=$('papNovoCusto').value=$('papNovoPreco').value=$('papNovoStock').value='';
+  papGuardar();papMostrarTudo();mostrarToast('Adicionado ✓');
+}
+function papEditar(id){
+  const p=papProdutos.find(function(x){return x.id===id});
+  const preco=prompt('Preço de venda de cada '+p.nome,p.preco);if(preco===null)return;
+  const custo=prompt('Custo de cada unidade',p.custo);if(custo===null)return;
+  p.preco=parseFloat(preco)||p.preco;p.custo=parseFloat(custo)||0;
+  if(p.stock!==null){const st=prompt('Stock em unidades',p.stock);if(st!==null)p.stock=parseInt(st)||0}
+  papGuardar();papMostrarTudo();
+}
+function papApagar(id){
+  const p=papProdutos.find(function(x){return x.id===id});
+  if(confirm('Apagar '+p.nome+'?')){papProdutos=papProdutos.filter(function(x){return x.id!==id});papGuardar();papMostrarTudo()}
+}
+function papFavorito(id){
+  const p=papProdutos.find(function(x){return x.id===id});
+  p.fav=!p.fav;papGuardar();papMostrarTudo();
+}
+function papSugerido(v){return v<20?Math.ceil(v):Math.ceil(v/5)*5}
+function papCalcEntrada(){
+  const unidades=numP('papEntPacotes')*numP('papEntPorPacote')+numP('papEntSoltas');
+  const total=numP('papEntPrecoTotal');
+  return{unidades:unidades,total:total,custoUnit:unidades>0?total/unidades:0};
+}
+function papPreviaEntrada(){
+  const e=papCalcEntrada();
+  if(e.unidades<=0||e.total<=0){$('papEntPrevia').innerHTML='Preenche os campos e eu calculo o custo de cada unidade.';return}
+  $('papEntPrevia').innerHTML='Entram <b>'+e.unidades+' unidades</b><br>Custo de cada uma: <b>'+fmtP(e.custoUnit)+'</b><br>🚫 mínimo '+fmtP(e.custoUnit)+' · ✅ saudável '+fmtP(papSugerido(e.custoUnit*1.3))+' · ⭐ ideal '+fmtP(papSugerido(e.custoUnit*1.5));
+}
+function papRegistarEntrada(){
+  const p=papProdutos.find(function(x){return x.id==$('papEntProduto').value});
+  const e=papCalcEntrada();
+  if(!p){alert('Escolhe o produto.');return}
+  if(e.unidades<=0||e.total<=0){alert('Preenche as quantidades e o preço total pago.');return}
+  if(p.stock===null)p.stock=0;
+  const stockAntigo=p.stock;
+  p.custo=stockAntigo>0?(p.custo*stockAntigo+e.total)/(stockAntigo+e.unidades):e.custoUnit;
+  p.stock+=e.unidades;
+  papInvestido+=e.total;
+  $('papEntPacotes').value=$('papEntPorPacote').value=$('papEntSoltas').value=$('papEntPrecoTotal').value='';
+  papGuardar();papMostrarTudo();
+  alert('Entrada registada ✅\n'+p.nome+': +'+e.unidades+' unidades\nStock agora: '+p.stock+'\nCusto de cada uma: '+fmtP(p.custo)+'\nInvestido total: '+fmtP(papInvestido));
+}
+function papMostrarSelectEntrada(){
+  const atual=$('papEntProduto').value;
+  $('papEntProduto').innerHTML=papProdutos.filter(function(p){return p.stock!==null})
+    .map(function(p){return '<option value="'+p.id+'">'+p.nome+' (stock: '+p.stock+')</option>'}).join('');
+  if(atual)$('papEntProduto').value=atual;
+}
+function papMostrarStock(){
+  $('papListaStock').innerHTML=papProdutos.map(function(p){
+    if(papFuncionario())return '<div class="papLinha"><span><b>'+p.nome+'</b><br><small>venda '+fmtP(p.preco)+(p.stock===null?' · serviço':' · stock '+p.stock+' unidades')+'</small></span></div>';
+    const saudavel=papSugerido(p.custo*1.3),ideal=papSugerido(p.custo*1.5);
+    const alerta=p.custo>0&&p.preco<saudavel;
+    return '<div class="papLinha"><span><b>'+(p.fav?'⭐ ':'')+p.nome+'</b><br><small>custo de cada um '+fmtP(p.custo)+' · venda '+fmtP(p.preco)+(p.stock===null?' · serviço':' · stock '+p.stock+' unidades')+'</small><br><small>🚫 mínimo '+fmtP(p.custo)+' · ✅ saudável '+fmtP(saudavel)+' · ⭐ ideal '+fmtP(ideal)+'</small>'+
+    (alerta?'<br><span class="papPerigo">⚠️ Preço abaixo do mínimo saudável!</span>':'')+
+    (p.stock!==null&&p.stock<=5?'<br><span class="papAviso">⚠️ Stock baixo</span>':'')+
+    '</span><span><button onclick="papFavorito('+p.id+')">⭐</button><button onclick="papEditar('+p.id+')">Editar</button><button onclick="papApagar('+p.id+')">🗑</button></span></div>';
+  }).join('');
+}
+function papMostrarFiado(){
+  const f=papVendas.map(function(v,i){return{v:v,i:i}}).filter(function(x){return x.v.pag==='Fiado'&&!x.v.pago});
+  $('papListaFiado').innerHTML=f.length?f.map(function(x){
+    return '<div class="papLinha"><span><b>'+x.v.cli+'</b><br><small>'+new Date(x.v.data).toLocaleDateString('pt-PT')+'</small></span><span>'+fmtP(x.v.total)+' <button onclick="papVendas['+x.i+'].pago=true;papGuardar();papMostrarTudo()">Pagou ✅</button></span></div>';
+  }).join(''):'Ninguém deve nada 🎉';
+}
+function papAdicionarDespesa(){
+  const valor=numP('papDespValor');
+  if(valor<=0){alert('Escreve o valor da despesa.');return}
+  papDespesas.unshift({data:new Date().toISOString(),categoria:$('papDespCategoria').value,descricao:$('papDespDescricao').value.trim(),valor:valor});
+  $('papDespDescricao').value=$('papDespValor').value='';
+  papGuardar();papMostrarTudo();mostrarToast('Despesa registada ✓ '+fmtP(valor));
+}
+function papApagarDespesa(i){
+  if(confirm('Apagar esta despesa?')){papDespesas.splice(i,1);papGuardar();papMostrarTudo()}
+}
+function papMostrarDespesas(){
+  $('papListaDespesas').innerHTML=papDespesas.length?papDespesas.slice(0,20).map(function(d,i){
+    return '<div class="papLinha"><span><b>'+d.categoria+'</b>'+(d.descricao?' · '+d.descricao:'')+'<br><small>'+new Date(d.data).toLocaleDateString('pt-PT')+'</small></span><span class="papPerigo">−'+fmtP(d.valor)+' <button onclick="papApagarDespesa('+i+')">🗑</button></span></div>';
+  }).join(''):'Ainda sem despesas registadas.';
+}
+function papGuardarInvestimento(){
+  const v=numP('papInvValor');
+  if(v<=0){alert('Escreve o valor investido.');return}
+  papInvestido=v;$('papInvValor').value='';papGuardar();papMostrarTudo();
+  mostrarToast('Investimento guardado ✓ '+fmtP(papInvestido));
+}
+function papGuardarMeta(){
+  const v=numP('papMetaValor');
+  if(v<=0){alert('Escreve a meta diária.');return}
+  papMeta=v;$('papMetaValor').value='';papGuardar();papMostrarTudo();
+  mostrarToast('Meta guardada 🎯 '+fmtP(papMeta)+' por dia');
+}
+function papMostrarRel(){
+  const hoje=new Date().toDateString(),mes=new Date().getMonth(),ano=new Date().getFullYear();
+  function ehHoje(v){return new Date(v.data).toDateString()===hoje}
+  function ehMes(v){const x=new Date(v.data);return x.getMonth()===mes&&x.getFullYear()===ano}
+  function somaV(f){return papVendas.filter(f).reduce(function(a,v){return{t:a.t+v.total,l:a.l+v.lucro}},{t:0,l:0})}
+  function somaD(f){return papDespesas.filter(f).reduce(function(a,d){return a+d.valor},0)}
+  const d=somaV(ehHoje),m=somaV(ehMes),tudo=somaV(function(){return true});
+  const despHoje=somaD(ehHoje),despMes=somaD(ehMes),despTudo=somaD(function(){return true});
+  const liqHoje=d.l-despHoje,liqMes=m.l-despMes,liqTudo=tudo.l-despTudo;
+  const fiado=papVendas.filter(function(v){return v.pag==='Fiado'&&!v.pago}).reduce(function(a,v){return a+v.total},0);
+  const falta=papInvestido-liqTudo;
+  const pct=papInvestido>0?Math.max(0,Math.min(100,liqTudo/papInvestido*100)):0;
+  $('papInvestimento').innerHTML=
+   '<div class="papLinha"><span>Valor investido</span><b>'+fmtP(papInvestido)+'</b></div>'+
+   '<div class="papLinha"><span>Ganho líquido total até hoje</span><b class="'+(liqTudo>=0?'papVerde':'papPerigo')+'">'+fmtP(liqTudo)+'</b></div>'+
+   '<div class="papLinha"><span>Ganho líquido de hoje</span><b class="'+(liqHoje>=0?'papVerde':'papPerigo')+'">'+fmtP(liqHoje)+'</b></div>'+
+   '<div class="barra" style="margin:8px 0"><div style="width:'+pct+'%"></div></div>'+
+   '<div class="papLinha destaque2"><span>'+(papInvestido<=0?'Escreve o valor investido para acompanhar a recuperação.':falta>0?'⏳ Ainda faltam <b>'+fmtP(falta)+'</b> para recuperar o investimento ('+pct.toFixed(1)+'%)':'🎉 Investimento recuperado! Já estás a ganhar <b>'+fmtP(-falta)+'</b> acima do investido.')+'</span></div>';
+  const pctMeta=papMeta>0?Math.max(0,Math.min(100,liqHoje/papMeta*100)):0;
+  $('papMetaInfo').innerHTML=papMeta>0
+    ?'Hoje: <b>'+fmtP(liqHoje)+'</b> de <b>'+fmtP(papMeta)+'</b> ('+pctMeta.toFixed(0)+'%)'+(liqHoje>=papMeta?' 🎉 Meta alcançada!':' · faltam '+fmtP(papMeta-liqHoje))
+    :'Ainda sem meta. Escreve uma meta diária abaixo.';
+  $('papMetaBarra').style.width=pctMeta+'%';
+  $('papResumo').innerHTML=
+   '<div class="papLinha"><span>Hoje vendeu</span><b>'+fmtP(d.t)+'</b></div>'+
+   '<div class="papLinha"><span>Lucro das vendas de hoje</span><b>'+fmtP(d.l)+'</b></div>'+
+   '<div class="papLinha"><span>Despesas de hoje</span><b class="papPerigo">−'+fmtP(despHoje)+'</b></div>'+
+   '<div class="papLinha destaque2"><span><b>Ganho líquido de hoje</b></span><b class="'+(liqHoje>=0?'papVerde':'papPerigo')+'">'+fmtP(liqHoje)+'</b></div>'+
+   '<div class="papLinha"><span>Este mês vendeu</span><b>'+fmtP(m.t)+'</b></div>'+
+   '<div class="papLinha"><span>Lucro das vendas do mês</span><b>'+fmtP(m.l)+'</b></div>'+
+   '<div class="papLinha"><span>Despesas do mês</span><b class="papPerigo">−'+fmtP(despMes)+'</b></div>'+
+   '<div class="papLinha destaque2"><span><b>Ganho líquido do mês</b></span><b class="'+(liqMes>=0?'papVerde':'papPerigo')+'">'+fmtP(liqMes)+'</b></div>'+
+   '<div class="papLinha destaque2"><span><b>Ganho líquido total</b></span><b class="'+(liqTudo>=0?'papVerde':'papPerigo')+'">'+fmtP(liqTudo)+'</b></div>'+
+   '<div class="papLinha"><span>Fiado por cobrar</span><b>'+fmtP(fiado)+'</b></div>';
+  const caixa={Dinheiro:0,'M-Pesa':0,'e-Mola':0,Fiado:0};
+  papVendas.filter(ehHoje).forEach(function(v){caixa[v.pag]=(caixa[v.pag]||0)+v.total});
+  $('papCaixa').innerHTML=Object.keys(caixa).map(function(k){
+    return '<div class="papLinha"><span>'+(k==='Dinheiro'?'💵':k==='M-Pesa'?'🔴':k==='e-Mola'?'🟡':'📒')+' '+k+'</span><b>'+fmtP(caixa[k])+'</b></div>';
+  }).join('')+'<p class="papAviso">Confere estes valores com o dinheiro e os saldos reais ao fechar o dia.</p>';
+  const mapa={};
+  papVendas.filter(ehMes).forEach(function(v){v.itens.forEach(function(i){
+    if(!mapa[i.nome])mapa[i.nome]={qtd:0,vendeu:0,lucro:0};
+    mapa[i.nome].qtd+=i.qtd;mapa[i.nome].vendeu+=i.preco*i.qtd;mapa[i.nome].lucro+=i.lucro||0;
+  })});
+  const ranking=Object.keys(mapa).map(function(k){return[k,mapa[k]]}).sort(function(a,b){return b[1].lucro-a[1].lucro});
+  $('papPorProduto').innerHTML=ranking.length?ranking.map(function(par,i){
+    const nome=par[0],x=par[1];
+    return '<div class="papLinha"><span>'+(i===0?'🥇':i===1?'🥈':i===2?'🥉':'•')+' <b>'+nome+'</b><br><small>'+x.qtd+' vendidos · entrou '+fmtP(x.vendeu)+'</small></span><b class="papVerde">+'+fmtP(x.lucro)+'</b></div>';
+  }).join(''):'Ainda sem vendas este mês.';
+  $('papHistorico').innerHTML=papVendas.slice(0,20).map(function(v,i){
+    return '<div class="papLinha"><span>'+new Date(v.data).toLocaleString('pt-PT')+'<br><small>'+v.itens.map(function(x){return x.nome+' ×'+x.qtd}).join(', ')+' · '+v.pag+(v.cli?' · '+v.cli:'')+'</small></span><span><b>'+fmtP(v.total)+'</b> <button onclick="papEnviarRecibo('+i+')">🧾</button></span></div>';
+  }).join('')||'Ainda sem vendas.';
+}
+function papMostrarTudo(){
+  papMostrarProdutos();papMostrarCarrinho();papMostrarSelectEntrada();papPreviaEntrada();
+  papMostrarStock();papMostrarFiado();papMostrarDespesas();papMostrarRel();
 }
 
 /* Arranque */
@@ -887,11 +1252,12 @@ function formatarTodos(){
   }
   prepararFormatacao();
   formatarTodos();
+  papGuardar();
   aplicarModo();
   atualizar();
+  papMostrarTudo();
 })();
 
-/* Relógio, aviso, fecho automático às 23h59 e abertura no dia seguinte */
 let diaAberto=hojeStr();
 setInterval(function(){
   const agora=new Date();
