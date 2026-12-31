@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b6e4f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gestor Gamboa">
+<title>Gestor Gamboa</title>
+<style>
+:root{--fundo:#0f1512;--card:#1a221d;--texto:#eef4f0;--sub:#9db3a6;--borda:#2c3a31;--verde:#2ecc71;--vermelho:#e74c3c;--principal:#0b6e4f}
+[data-tema="claro"]{--fundo:#eef3f0;--card:#ffffff;--texto:#16211a;--sub:#5d7265;--borda:#d5e0d8}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{margin:0 auto;background:var(--fundo);color:var(--texto);padding:14px;max-width:560px}
+h1{font-size:21px;margin:0}h2{font-size:17px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:16px;padding:16px;margin:14px 0}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input,textarea{width:100%;padding:13px;font-size:17px;border-radius:10px;border:1px solid var(--borda);background:var(--fundo);color:var(--texto)}
+.total{display:flex;justify-content:space-between;font-size:17px;margin:14px 0;font-weight:700}
+.btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--principal);color:#fff;font-size:16px;font-weight:700;margin-top:8px}
+.btn-sec{width:100%;padding:12px;border:1px solid var(--borda);border-radius:12px;background:transparent;color:var(--texto);font-size:15px;margin-top:8px}
+#resultado{padding:14px;border-radius:12px;text-align:center;font-size:18px;font-weight:800;background:var(--fundo);border:1px solid var(--borda)}
+.aviso{display:none;background:#5a4a1f;color:#ffe9a8;padding:12px;border-radius:12px;margin:12px 0;font-weight:700}
+#alertaFloat{background:#5a1f1f;color:#ffd7d7}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#222;color:#fff;padding:12px 18px;border-radius:999px;transition:.3s;opacity:0;z-index:60;max-width:92%;text-align:center}
+#toast.mostrar{transform:translateX(-50%);opacity:1}
+a{color:var(--verde)}
+.barra{height:14px;background:var(--fundo);border:1px solid var(--borda);border-radius:999px;overflow:hidden}
+.barra div{height:100%;background:var(--verde);width:0%}
+.notas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cabecalho{display:flex;align-items:center;gap:12px;margin-top:6px}
+.logo{width:52px;height:52px;border-radius:16px;background:var(--principal);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;flex-shrink:0}
+.destaque{background:linear-gradient(135deg,#0b6e4f,#12805c);color:#fff;border:0}
+.destaque .rotulo{font-size:13px;opacity:.85}
+.destaque .valor{font-size:32px;font-weight:800;margin:4px 0}
+.destaque .detalhe{font-size:13px;opacity:.9}
+.ecra{display:none}.ecra.ativo{display:block}
+#btnMenu{background:none;border:0;color:var(--texto);font-size:28px;cursor:pointer;padding:4px 8px}
+#fundoMenu{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:65}
+#menuLateral{position:fixed;top:0;left:0;bottom:0;width:270px;max-width:82vw;background:var(--card);border-right:1px solid var(--borda);z-index:66;padding:20px 16px;transform:translateX(-105%);transition:transform .25s;overflow-y:auto}
+#menuLateral.aberto{transform:translateX(0)}
+#menuLateral button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--texto);font-size:16px;padding:14px 10px;border-radius:12px;cursor:pointer}
+#menuLateral button:hover{background:var(--fundo)}
+.sobreposicao{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:70;align-items:center;justify-content:center;padding:20px}
+.janela{background:var(--card);border:1px solid var(--borda);border-radius:20px;padding:22px;width:100%;max-width:380px;text-align:center}
+.janela p{color:var(--sub);line-height:1.5}
+.botoes{display:flex;gap:10px}.botoes button{flex:1}
+.pontos{font-size:30px;letter-spacing:12px;min-height:42px;margin:10px 0}
+.teclado{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.teclado button{padding:16px;font-size:21px;font-weight:700;border-radius:14px;border:1px solid var(--borda);background:var(--fundo);color:var(--texto);cursor:pointer}
+#ecraPin{display:none;position:fixed;inset:0;background:var(--fundo);z-index:80;padding:36px 20px;text-align:center}
+#ecraPin .teclado{max-width:340px;margin:12px auto}
+.relatorio{display:none}
+@media print{body>*{display:none!important}.relatorio{display:block!important;color:#000;padding:10px}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid #999;padding:7px;text-align:left}.assinatura{margin-top:56px;display:flex;justify-content:space-between}.assinatura div{border-top:1px solid #000;padding-top:6px;width:42%;text-align:center}}
+</style>
+</head>
+<body>
+
+<div id="ecraPin">
+  <div class="logo" style="margin:0 auto 12px">G</div>
+  <h1>Gestor Gamboa</h1>
+  <p style="color:var(--sub)">Introduz o código para abrir</p>
+  <div class="pontos" id="pontosAbrir">○○○○</div>
+  <div class="teclado" id="tecladoAbrir"></div>
+</div>
+
+<div class="sobreposicao" id="modalConfirmar">
+  <div class="janela">
+    <h2 id="modalTitulo">Confirmar</h2>
+    <p id="modalTexto"></p>
+    <div class="botoes">
+      <button class="btn-sec" onclick="responderModal(false)">Cancelar</button>
+      <button class="btn" onclick="responderModal(true)">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="sobreposicao" id="modalPin">
+  <div class="janela">
+    <h2 id="pinTitulo">Código</h2>
+    <div class="pontos" id="pontosPin">○○○○</div>
+    <div class="teclado" id="tecladoPin"></div>
+    <button class="btn-sec" onclick="cancelarPin()">Cancelar</button>
+  </div>
+</div>
+
+<header class="cabecalho">
+  <button id="btnMenu" onclick="abrirMenu()">☰</button>
+  <div class="logo">G</div>
+  <div>
+    <h1 id="nomeNegocioTitulo">Gestor Gamboa</h1>
+    <div style="color:var(--sub);font-size:13px">
+      <span id="dataHoje" style="text-transform:capitalize"></span> · <span id="relogio"></span>
+    </div>
+  </div>
+</header>
+
+<div id="fundoMenu" onclick="fecharMenu()"></div>
+<aside id="menuLateral">
+  <div class="cabecalho" style="margin-bottom:14px">
+    <div class="logo">G</div>
+    <div>
+      <h1 style="font-size:18px">Menu</h1>
+      <div style="color:var(--sub);font-size:13px">Gestor Gamboa</div>
+    </div>
+  </div>
+  <button onclick="mudarEcra('hoje')">🏠&nbsp; Hoje</button>
+  <button class="so-dono" onclick="mudarEcra('historico')">📅&nbsp; Histórico e gráfico</button>
+  <button class="so-dono" onclick="mudarEcra('relatorios')">📊&nbsp; Relatórios e imprimir</button>
+  <button class="so-dono" onclick="mudarEcra('definicoes')">⚙️&nbsp; Definições</button>
+  <button onclick="alternarTema()">🌓&nbsp; Modo claro / escuro</button>
+  <button id="itemSairFuncionario" style="display:none" onclick="alternarModoFuncionario()">👤&nbsp; Sair do modo funcionário</button>
+</aside>
+
+<div class="aviso" id="alertaFloat"></div>
+<div class="aviso" id="avisoFecho"></div>
+<div class="aviso" id="avisoCopia"></div>
+
+<section class="ecra ativo" id="ecra-hoje">
+  <button class="btn-sec" id="btnSairFuncionario" style="display:none" onclick="alternarModoFuncionario()">👤 Modo funcionário ativo. Tocar para sair (pede código)</button>
+  <div class="card destaque">
+    <div class="rotulo">Total agora · Float + Cofre</div>
+    <div class="valor" id="totalAgora">0,00 MT</div>
+    <div class="detalhe" id="detalheAgora">Preenche a manhã para começar</div>
+  </div>
+
+  <div class="card">
+    <h2>🌅 Manhã (abertura)</h2>
+    <label>Float M-Pesa manhã (MT)</label>
+    <input class="dinheiro" id="mpManha" type="text" inputmode="decimal" oninput="atualizar()">
+    <label>Float e-Mola manhã (MT)</label>
+    <input class="dinheiro" id="emManha" type="text" inputmode="decimal" oninput="atualizar()">
+    <label>Cofre manhã, dinheiro na mão (MT)</label>
+    <input class="dinheiro" id="cofreManha" type="text" inputmode="decimal" oninput="atualizar()">
+    <div class="total"><span>Total manhã</span><span id="totalManha">0,00 MT</span></div>
+    <button class="btn" id="btnConfirmarManha" onclick="confirmarManha()">🔒 Confirmar manhã</button>
+    <p id="estadoManha" style="font-size:13px;color:var(--sub);text-align:center"></p>
+  </div>
+
+  <div class="card">
+    <h2>🧮 Contagem do cofre por notas</h2>
+    <div class="notas">
+      <div><label>Notas de 1000</label><input class="nota" data-valor="1000" type="number" inputmode="numeric" oninput="contarCofre()"></div>
+      <div><label>Notas de 500</label><input class="nota" data-valor="500" type="number" inputmode="numeric" oninput="contarCofre()"></div>
+      <div><label>Notas de 200</label><input class="nota" data-valor="200" type="number" inputmode="numeric" oninput="contarCofre()"></div>
+      <div><label>Notas de 100</label><input class="nota" data-valor="100" type="number" inputmode="numeric" oninput="contarCofre()"></div>
+      <div><label>Notas de 50</label><input class="nota" data-valor="50" type="number" inputmode="numeric" oninput="contarCofre()"></div>
+      <div><label>Notas de 20</label><input class="nota" data-valor="20" type="number" inputmode="numeric" oninput="contarCofre()"></div>
+      <div><label>Moedas e resto (MT)</label><input class="dinheiro" id="moedas" type="text" inputmode="decimal" oninput="contarCofre()"></div>
+    </div>
+    <div class="total"><span>Total contado</span><span id="totalContado">0,00 MT</span></div>
+    <button class="btn-sec" onclick="usarContagem('cofreManha')">Usar no cofre da manhã</button>
+    <button class="btn-sec" onclick="usarContagem('cofreNoite')">Usar no cofre da noite</button>
+  </div>
+
+  <div class="card">
+    <h2>🌙 Noite (fecho)</h2>
+    <label>Float M-Pesa noite (MT)</label>
+    <input class="dinheiro" id="mpNoite" type="text" inputmode="decimal" oninput="atualizar()">
+    <label>Float e-Mola noite (MT)</label>
+    <input class="dinheiro" id="emNoite" type="text" inputmode="decimal" oninput="atualizar()">
+    <label>Cofre noite, dinheiro na mão (MT)</label>
+    <input class="dinheiro" id="cofreNoite" type="text" inputmode="decimal" oninput="atualizar()">
+    <label>Retirei do cofre (MT)</label>
+    <input class="dinheiro" id="retirei" type="text" inputmode="decimal" oninput="atualizar()">
+    <label>Coloquei no cofre (MT)</label>
+    <input class="dinheiro" id="coloquei" type="text" inputmode="decimal" oninput="atualizar()">
+    <label>Notas do dia</label>
+    <textarea id="notasDia" rows="2" placeholder="Ex: retirei 2000 para pagar renda" oninput="atualizar()"></textarea>
+    <div class="total"><span>Total noite</span><span id="totalNoite">0,00 MT</span></div>
+    <div class="total"><span>Esperado à noite</span><span id="esperado">0,00 MT</span></div>
+    <div id="resultado">Preenche a noite para ver o resultado</div>
+    <button class="btn" id="btnConfirmarNoite" onclick="confirmarNoite()">🔒 Confirmar noite e fechar o dia</button>
+    <p id="estadoNoite" style="font-size:13px;color:var(--sub);text-align:center"></p>
+    <button class="btn-sec" onclick="guardarDia(true)">Guardar dia no histórico</button>
+  </div>
+
+  <div class="card so-dono">
+    <h2>🏆 Comissões do mês (acumulado do telefone do agente)</h2>
+    <label>e-Mola Crédito (MT)</label>
+    <input class="dinheiro" id="comEmCredito" type="text" inputmode="decimal" oninput="guardarComissoes()">
+    <label>e-Mola Entrada/Saída (MT)</label>
+    <input class="dinheiro" id="comEmEntradaSaida" type="text" inputmode="decimal" oninput="guardarComissoes()">
+    <label>M-Pesa Bazza Bazza (MT)</label>
+    <input class="dinheiro" id="comMpBazza" type="text" inputmode="decimal" oninput="guardarComissoes()">
+    <label>M-Pesa Depósitos (MT)</label>
+    <input class="dinheiro" id="comMpDepositos" type="text" inputmode="decimal" oninput="guardarComissoes()">
+    <label>M-Pesa Levantamentos (MT)</label>
+    <input class="dinheiro" id="comMpLevantamentos" type="text" inputmode="decimal" oninput="guardarComissoes()">
+    <div class="total"><span>Total comissões do mês</span><span id="totalComissoes">0,00 MT</span></div>
+    <div class="total"><span>Comissão de hoje (estimada)</span><span id="comissaoHoje">0,00 MT</span></div>
+    <label>Meta de comissões do mês (MT)</label>
+    <input class="dinheiro" id="metaInput" type="text" inputmode="decimal" oninput="atualizar()">
+    <div class="barra"><div id="barraMeta"></div></div>
+    <p id="textoMeta" style="color:var(--sub);font-size:14px"></p>
+  </div>
+</section>
+
+<section class="ecra" id="ecra-historico">
+  <div class="card">
+    <h2>📈 Comissão dos últimos 30 dias</h2>
+    <canvas id="grafico" width="520" height="220" style="width:100%"></canvas>
+    <p style="color:var(--sub);font-size:13px">Verde: fechou igual ou sobrou · Vermelho: faltou</p>
+  </div>
+  <div class="card">
+    <h2>📅 Histórico diário</h2>
+    <div id="listaHistorico"></div>
+  </div>
+</section>
+
+<section class="ecra" id="ecra-relatorios">
+  <div class="card">
+    <h2>📊 Resumo do mês</h2>
+    <div class="total"><span>Dias guardados</span><span id="resDias">0</span></div>
+    <div class="total"><span>Fechou igual</span><span id="resIgual">0 dias</span></div>
+    <div class="total"><span>Faltou no total</span><span id="resFaltou">0,00 MT</span></div>
+    <div class="total"><span>Sobrou no total</span><span id="resSobrou">0,00 MT</span></div>
+    <div class="total"><span>Comissões do mês</span><span id="resComissoes">0,00 MT</span></div>
+  </div>
+  <div class="card">
+    <h2>🖨 Relatórios para imprimir / PDF</h2>
+    <button class="btn-sec" onclick="imprimirRelatorio('dia')">Relatório diária</button>
+    <button class="btn-sec" onclick="imprimirRelatorio('semana')">Relatório semanal</button>
+    <button class="btn-sec" onclick="imprimirRelatorio('mes')">Relatório mensal</button>
+  </div>
+</section>
+
+<section class="ecra" id="ecra-definicoes">
+  <div class="card">
+    <h2>🏪 Negócio</h2>
+    <label>Nome do negócio / agência</label>
+    <input id="nomeNegocioInput" type="text" placeholder="Ex: Agência Gamboa, Matola" oninput="guardarNome()">
+    <label>Alertar se o float ficar abaixo de (MT)</label>
+    <input class="dinheiro" id="limiteFloatInput" type="text" inputmode="decimal" oninput="atualizar()">
+  </div>
+  <div class="card">
+    <h2>🎨 Aparência e acesso</h2>
+    <button class="btn-sec" id="btnTema" onclick="alternarTema()">☀️ Modo claro</button>
+    <button class="btn-sec" id="btnModo" onclick="alternarModoFuncionario()">👤 Ativar modo funcionário</button>
+    <button class="btn-sec" id="btnInstalar" style="display:none" onclick="instalarApp()">📲 Instalar como app</button>
+    <button class="btn-sec" onclick="alterarPin()">🔑 Mudar código</button>
+  </div>
+  <div class="card">
+    <h2>⚙️ Dados e segurança</h2>
+    <button class="btn-sec" onclick="exportarDados()">⬇ Exportar cópia</button>
+    <button class="btn-sec" onclick="document.getElementById('ficheiroImportar').click()">⬆ Importar cópia</button>
+    <input type="file" id="ficheiroImportar" accept=".json" style="display:none" onchange="importarDados(this)">
+    <button class="btn-sec" onclick="apagarTudo()">Apagar dados</button>
+  </div>
+</section>
+
+<div class="relatorio" id="relatorio"></div>
+<div id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const round2=n=>Math.round((Number(n)||0)*100)/100;
+const fmt=n=>round2(n).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2});
+function parseNum(texto){
+  if(texto===null||texto===undefined) return 0;
+  let t=String(texto).replace(/\s/g,'').replace(/MT/gi,'');
+  if(t.indexOf(',')>=0) t=t.replace(/\./g,'').replace(',','.');
+  return parseFloat(t)||0;
+}
+const val=id=>parseNum($(id).value);
+function hojeStr(d){
+  d=d||new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+const CAMPOS=['mpManha','emManha','cofreManha','mpNoite','emNoite','cofreNoite','retirei','coloquei'];
+const COM_CAMPOS=['comEmCredito','comEmEntradaSaida','comMpBazza','comMpDepositos','comMpLevantamentos'];
+
+let dias=[];
+try{
+  const guardado=JSON.parse(localStorage.getItem('dias'));
+  if(Array.isArray(guardado)) dias=guardado;
+  else if(guardado) dias=Object.keys(guardado).map(function(k){
+    const e=guardado[k]; e.data=k; return e;
+  });
+}catch(e){}
+
+let comissoes={};
+try{ comissoes=JSON.parse(localStorage.getItem('comissoes'))||{}; }catch(e){}
+const mesAtual=hojeStr().slice(0,7);
+if(!comissoes.mes){ comissoes.mes=mesAtual; }
+else if(comissoes.mes!==mesAtual){
+  COM_CAMPOS.forEach(function(id){ comissoes[id]=0; });
+  comissoes.mes=mesAtual;
+}
+localStorage.setItem('comissoes',JSON.stringify(comissoes));
+
+/* Janelas próprias */
+let resolverModal=null;
+function confirmarModal(titulo,texto){
+  $('modalTitulo').textContent=titulo;
+  $('modalTexto').textContent=texto;
+  $('modalConfirmar').style.display='flex';
+  return new Promise(function(resolve){ resolverModal=resolve; });
+}
+function responderModal(resposta){
+  $('modalConfirmar').style.display='none';
+  if(resolverModal) resolverModal(resposta);
+  resolverModal=null;
+}
+let resolverPin=null, bufferPin='';
+function montarTeclado(idElemento,funcao){
+  const teclas=['1','2','3','4','5','6','7','8','9','','0','⌫'];
+  $(idElemento).innerHTML=teclas.map(function(t){
+    if(t==='') return '<span></span>';
+    return '<button onclick="'+funcao+'(\''+t+'\')">'+t+'</button>';
+  }).join('');
+}
+function desenharPontos(id,quantidade){
+  let texto='';
+  for(let i=0;i<4;i++) texto+=i<quantidade?'●':'○';
+  $(id).textContent=texto;
+}
+function pedirCodigo(titulo){
+  bufferPin='';
+  $('pinTitulo').textContent=titulo;
+  desenharPontos('pontosPin',0);
+  $('modalPin').style.display='flex';
+  return new Promise(function(resolve){ resolverPin=resolve; });
+}
+function teclaPin(tecla){
+  if(tecla==='⌫') bufferPin=bufferPin.slice(0,-1);
+  else if(bufferPin.length<4) bufferPin+=tecla;
+  desenharPontos('pontosPin',bufferPin.length);
+  if(bufferPin.length===4){
+    const codigo=bufferPin;
+    setTimeout(function(){
+      $('modalPin').style.display='none';
+      if(resolverPin) resolverPin(codigo);
+      resolverPin=null;
+    },180);
+  }
+}
+function cancelarPin(){
+  $('modalPin').style.display='none';
+  if(resolverPin) resolverPin(null);
+  resolverPin=null;
+}
+let bufferAbrir='';
+function teclaAbrir(tecla){
+  if(tecla==='⌫') bufferAbrir=bufferAbrir.slice(0,-1);
+  else if(bufferAbrir.length<4) bufferAbrir+=tecla;
+  desenharPontos('pontosAbrir',bufferAbrir.length);
+  if(bufferAbrir.length===4){
+    if(bufferAbrir===localStorage.getItem('pinEmergencia')){
+      sessionStorage.setItem('ggAberto','1');
+      $('ecraPin').style.display='none';
+    } else {
+      mostrarToast('Código errado');
+      bufferAbrir='';
+      desenharPontos('pontosAbrir',0);
+    }
+  }
+}
+async function pedirPin(){
+  let pin=localStorage.getItem('pinEmergencia');
+  if(!pin){
+    const novo=await pedirCodigo('Cria um código de 4 números');
+    if(!novo) return false;
+    const repetir=await pedirCodigo('Repete o código');
+    if(repetir!==novo){ mostrarToast('Os códigos não coincidem'); return false; }
+    localStorage.setItem('pinEmergencia',novo);
+    mostrarToast('Código criado ✓ Guarda-o bem');
+    return true;
+  }
+  const tentativa=await pedirCodigo('Introduz o código');
+  if(!tentativa) return false;
+  if(tentativa!==pin){ mostrarToast('Código errado'); return false; }
+  return true;
+}
+
+function mostrarToast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('mostrar');
+  setTimeout(function(){ t.classList.remove('mostrar'); },2600);
+}
+function abrirMenu(){
+  $('menuLateral').classList.add('aberto');
+  $('fundoMenu').style.display='block';
+}
+function fecharMenu(){
+  $('menuLateral').classList.remove('aberto');
+  $('fundoMenu').style.display='none';
+}
+function mudarEcra(nome){
+  ['hoje','historico','relatorios','definicoes'].forEach(function(e){
+    $('ecra-'+e).classList.toggle('ativo',e===nome);
+  });
+  fecharMenu();
+  window.scrollTo(0,0);
+  if(nome==='historico') desenharGrafico();
+}
+function guardarNome(){
+  const nome=$('nomeNegocioInput').value.trim();
+  localStorage.setItem('nomeNegocio',nome);
+  $('nomeNegocioTitulo').textContent=nome||'Gestor Gamboa';
+  document.title=nome||'Gestor Gamboa';
+}
+function totalComissoes(){
+  return round2(COM_CAMPOS.reduce(function(s,id){ return s+(parseFloat(comissoes[id])||0); },0));
+}
+function guardarComissoes(){
+  COM_CAMPOS.forEach(function(id){ comissoes[id]=val(id); });
+  comissoes.mes=hojeStr().slice(0,7);
+  localStorage.setItem('comissoes',JSON.stringify(comissoes));
+  atualizar();
+}
+function comissaoDoDia(data,totalAcumulado){
+  const anteriores=dias.filter(function(d){ return d.data<data && d.comissoes; })
+    .sort(function(a,b){ return a.data<b.data?-1:1; });
+  const ant=anteriores[anteriores.length-1];
+  if(ant && ant.data.slice(0,7)===data.slice(0,7)){
+    return round2(totalAcumulado-(ant.comissoes.total||0));
+  }
+  return round2(totalAcumulado);
+}
+function calculos(){
+  const v={};
+  CAMPOS.forEach(function(id){ v[id]=val(id); });
+  const totalManha=round2(v.mpManha+v.emManha+v.cofreManha);
+  const totalNoite=round2(v.mpNoite+v.emNoite+v.cofreNoite);
+  const esperado=round2(totalManha-v.retirei+v.coloquei);
+  const dif=round2(totalNoite-esperado);
+  return {valores:v,totalManha:totalManha,totalNoite:totalNoite,esperado:esperado,dif:dif};
+}
+function contarCofre(){
+  let total=val('moedas');
+  document.querySelectorAll('.nota').forEach(function(el){
+    total+=(parseFloat(el.value)||0)*parseFloat(el.dataset.valor);
+  });
+  $('totalContado').textContent=fmt(total)+' MT';
+  return round2(total);
+}
+function usarContagem(campo){
+  $(campo).value=fmt(contarCofre());
+  atualizar();
+  mostrarToast('Valor posto no cofre ✓');
+}
+function guardarDiaAtual(){
+  const dados={};
+  dados.data=hojeStr();
+  CAMPOS.forEach(function(id){ dados[id]=$(id).value; });
+  dados.notasDia=$('notasDia').value;
+  localStorage.setItem('diaAtual',JSON.stringify(dados));
+  localStorage.setItem('limiteFloat',$('limiteFloatInput').value||'');
+  localStorage.setItem('metaComissoes',$('metaInput').value||'');
+}
+function atualizar(){
+  const c=calculos();
+  $('totalManha').textContent=fmt(c.totalManha)+' MT';
+  $('totalNoite').textContent=fmt(c.totalNoite)+' MT';
+  $('esperado').textContent=fmt(c.esperado)+' MT';
+  $('totalComissoes').textContent=fmt(totalComissoes())+' MT';
+  $('comissaoHoje').textContent=fmt(comissaoDoDia(hojeStr(),totalComissoes()))+' MT';
+  const noitePreenchida=$('mpNoite').value!==''||$('emNoite').value!==''||$('cofreNoite').value!=='';
+  if(noitePreenchida){
+    $('totalAgora').textContent=fmt(c.totalNoite)+' MT';
+    $('detalheAgora').textContent='Float '+fmt(c.valores.mpNoite+c.valores.emNoite)+' MT · Cofre '+fmt(c.valores.cofreNoite)+' MT · valores da noite';
+  } else {
+    $('totalAgora').textContent=fmt(c.totalManha)+' MT';
+    $('detalheAgora').textContent='Float '+fmt(c.valores.mpManha+c.valores.emManha)+' MT · Cofre '+fmt(c.valores.cofreManha)+' MT · valores da manhã';
+  }
+  const r=$('resultado');
+  if(!noitePreenchida){ r.textContent='Preenche a noite para ver o resultado'; r.style.color='var(--sub)'; }
+  else if(c.dif===0){ r.textContent='✅ Fechou igual'; r.style.color='var(--verde)'; }
+  else if(c.dif<0){ r.textContent='⚠️ Faltou '+fmt(Math.abs(c.dif))+' MT'; r.style.color='var(--vermelho)'; }
+  else { r.textContent='⚠️ Sobrou '+fmt(c.dif)+' MT'; r.style.color='#f1c40f'; }
+  const limite=val('limiteFloatInput');
+  const floatNoite=round2(val('mpNoite')+val('emNoite'));
+  const alerta=$('alertaFloat');
+  if(limite>0 && floatNoite>0 && floatNoite<limite){
+    alerta.style.display='block';
+    alerta.textContent='⚠️ Float baixo: '+fmt(floatNoite)+' MT (limite '+fmt(limite)+' MT)';
+  } else alerta.style.display='none';
+  atualizarMeta();
+  verificarAvisos();
+  guardarDiaAtual();
+  atualizarResumo();
+}
+function atualizarMeta(){
+  const meta=val('metaInput');
+  const feito=totalComissoes();
+  if(meta<=0){
+    $('barraMeta').style.width='0%';
+    $('textoMeta').textContent='Define uma meta para acompanhar o mês.';
+    return;
+  }
+  const pct=Math.min(100,Math.round(feito/meta*100));
+  $('barraMeta').style.width=pct+'%';
+  const hoje=new Date();
+  const ultimoDia=new Date(hoje.getFullYear(),hoje.getMonth()+1,0).getDate();
+  const diasRestantes=ultimoDia-hoje.getDate()+1;
+  const falta=round2(meta-feito);
+  $('textoMeta').textContent = falta<=0
+    ? '🎉 Meta atingida: '+fmt(feito)+' MT ('+pct+'%)'
+    : fmt(feito)+' MT de '+fmt(meta)+' MT ('+pct+'%). Faltam '+fmt(falta)+' MT, cerca de '+fmt(falta/diasRestantes)+' MT por dia nos próximos '+diasRestantes+' dias.';
+}
+function verificarAvisos(){
+  const agora=new Date();
+  const aviso=$('avisoFecho');
+  const noiteVazia=$('mpNoite').value===''&&$('emNoite').value===''&&$('cofreNoite').value==='';
+  const comissoesVazias=totalComissoes()===0;
+  if(agora.getHours()>=21 && (noiteVazia||comissoesVazias) && !getConfirmacoes().noite){
+    aviso.style.display='block';
+    aviso.textContent='⏰ Já são '+agora.getHours()+'h. '+(noiteVazia?'Falta preencher a noite. ':'')+(comissoesVazias?'Falta atualizar as comissões do telefone do agente.':'');
+  } else aviso.style.display='none';
+  const copia=$('avisoCopia');
+  const ultima=localStorage.getItem('ultimaCopia');
+  let precisa=false;
+  if(dias.length>0 && !ultima) precisa=true;
+  if(ultima && (new Date(hojeStr())-new Date(ultima))/86400000>=7) precisa=true;
+  copia.style.display=precisa?'block':'none';
+  if(precisa) copia.textContent='💾 Já passou uma semana sem cópia de segurança. Exporta uma cópia em Definições.';
+}
+function guardarDia(avisar){
+  const c=calculos();
+  const entrada={};
+  entrada.data=hojeStr();
+  entrada.dif=c.dif;
+  entrada.totalManha=c.totalManha;
+  entrada.totalNoite=c.totalNoite;
+  entrada.esperado=c.esperado;
+  entrada.valores=c.valores;
+  entrada.notas=$('notasDia').value;
+  entrada.comissoes=Object.assign({},comissoes);
+  entrada.comissoes.total=totalComissoes();
+  const i=dias.findIndex(function(d){ return d.data===entrada.data; });
+  if(i>=0) dias[i]=entrada; else dias.push(entrada);
+  dias.sort(function(a,b){ return a.data<b.data?-1:1; });
+  localStorage.setItem('dias',JSON.stringify(dias));
+  localStorage.setItem('ultimoFecho',hojeStr());
+  atualizarResumo();
+  if(avisar) mostrarToast('Dia guardado ✓');
+}
+function atualizarResumo(){
+  renderizarHistorico();
+  desenharGrafico();
+  aplicarConfirmacoes();
+  const doMes=dias.filter(function(d){ return d.data.slice(0,7)===mesAtual; });
+  $('resDias').textContent=doMes.length;
+  $('resIgual').textContent=doMes.filter(function(d){ return round2(d.dif)===0; }).length+' dias';
+  $('resFaltou').textContent=fmt(doMes.filter(function(d){ return d.dif<0; })
+    .reduce(function(s,d){ return s+Math.abs(d.dif); },0))+' MT';
+  $('resSobrou').textContent=fmt(doMes.filter(function(d){ return d.dif>0; })
+    .reduce(function(s,d){ return s+d.dif; },0))+' MT';
+  $('resComissoes').textContent=fmt(totalComissoes())+' MT';
+}
+function desenharGrafico(){
+  const canvas=$('grafico'); if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const ultimos=dias.slice(-30);
+  if(!ultimos.length){
+    ctx.fillStyle='#9db3a6'; ctx.font='15px sans-serif';
+    ctx.fillText('Ainda não há dias guardados.',10,30);
+    return;
+  }
+  const valores=ultimos.map(function(d){
+    return d.comissoes?Math.max(0,comissaoDoDia(d.data,d.comissoes.total||0)):0;
+  });
+  const max=Math.max.apply(null,valores.concat([1]));
+  const largura=canvas.width/ultimos.length;
+  ultimos.forEach(function(d,i){
+    const altura=(valores[i]/max)*(canvas.height-40);
+    ctx.fillStyle=d.dif<0?'#e74c3c':'#2ecc71';
+    ctx.fillRect(i*largura+2,canvas.height-20-altura,Math.max(3,largura-4),altura);
+    ctx.fillStyle='#9db3a6'; ctx.font='10px sans-serif';
+    ctx.fillText(d.data.slice(8,10),i*largura+2,canvas.height-5);
+  });
+}
+function textoResultado(dif){
+  if(round2(dif)===0) return '✅ Fechou igual';
+  if(dif<0) return '⚠️ Faltou '+fmt(Math.abs(dif))+' MT';
+  return '⚠️ Sobrou '+fmt(dif)+' MT';
+}
+function renderizarHistorico(){
+  const lista=$('listaHistorico'); if(!lista) return;
+  if(!dias.length){
+    lista.innerHTML='<p style="color:var(--sub);font-size:14px">Ainda não há dias guardados.</p>';
+    return;
+  }
+  lista.innerHTML=dias.slice().reverse().map(function(d){
+    const dataFmt=new Date(d.data+'T12:00:00').toLocaleDateString('pt-PT',
+      {weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+    const v=d.valores||{};
+    const comDia=d.comissoes?comissaoDoDia(d.data,d.comissoes.total||0):0;
+    let html='<details style="border-bottom:1px solid var(--borda);padding:10px 0">';
+    html+='<summary style="cursor:pointer;font-size:15px">';
+    html+='<span style="display:flex;justify-content:space-between">';
+    html+='<span style="text-transform:capitalize">'+dataFmt+'</span>';
+    html+='<b>'+textoResultado(d.dif)+'</b></span>';
+    if(d.comissoes){
+      html+='<span style="display:block;font-size:13px;color:var(--sub);margin-top:2px">';
+      html+='Comissão do dia: <b style="color:var(--verde)">'+fmt(comDia)+' MT</b></span>';
+    }
+    html+='</summary><div style="font-size:14px;color:var(--sub);line-height:1.9;padding-top:8px">';
+    if(d.valores){
+      html+='Manhã: M-Pesa '+fmt(v.mpManha)+' · e-Mola '+fmt(v.emManha)+' · Cofre '+fmt(v.cofreManha)+' = <b>'+fmt(d.totalManha)+' MT</b><br>';
+      html+='Noite: M-Pesa '+fmt(v.mpNoite)+' · e-Mola '+fmt(v.emNoite)+' · Cofre '+fmt(v.cofreNoite)+' = <b>'+fmt(d.totalNoite)+' MT</b><br>';
+      html+='Retirei do cofre: '+fmt(v.retirei)+' MT · Coloquei no cofre: '+fmt(v.coloquei)+' MT<br>';
+      html+='Esperado: '+fmt(d.esperado)+' MT<br>';
+    }
+    if(d.comissoes){
+      html+='Comissão do dia: '+fmt(comDia)+' MT · Acumuladas no mês: '+fmt(d.comissoes.total||0)+' MT<br>';
+    }
+    if(d.notas) html+='📝 '+String(d.notas).replace(/</g,'&lt;')+'<br>';
+    html+='<button class="btn-sec" onclick="apagarRegisto(\''+d.data+'\')">Apagar este registo</button>';
+    html+='</div></details>';
+    return html;
+  }).join('');
+}
+async function apagarRegisto(data){
+  const ok=await confirmarModal('Apagar registo','Apagar o registo de '+data+'?');
+  if(!ok) return;
+  dias=dias.filter(function(d){ return d.data!==data; });
+  localStorage.setItem('dias',JSON.stringify(dias));
+  atualizarResumo();
+  mostrarToast('Registo apagado');
+}
+function imprimirRelatorio(periodo){
+  const hoje=hojeStr();
+  const lista=dias.filter(function(d){
+    if(periodo==='dia') return d.data===hoje;
+    if(periodo==='mes') return d.data.slice(0,7)===hoje.slice(0,7);
+    const diff=(new Date(hoje)-new Date(d.data))/86400000;
+    return diff>=0&&diff<7;
+  });
+  const titulo=periodo==='dia'?'Diário':(periodo==='semana'?'Semanal':'Mensal');
+  const nome=localStorage.getItem('nomeNegocio')||'Gestor Gamboa';
+  const linhas=lista.map(function(d){
+    return '<tr><td>'+d.data+'</td><td>'+fmt(d.totalManha||0)+'</td><td>'+fmt(d.esperado||0)+'</td><td>'+fmt(d.totalNoite||0)+'</td><td>'+textoResultado(d.dif)+'</td><td>'+(d.comissoes?fmt(comissaoDoDia(d.data,d.comissoes.total||0)):'-')+'</td><td>'+String(d.notas||'').replace(/</g,'&lt;')+'</td></tr>';
+  }).join('');
+  const faltou=lista.filter(function(d){ return d.dif<0; }).reduce(function(s,d){ return s+Math.abs(d.dif); },0);
+  const sobrou=lista.filter(function(d){ return d.dif>0; }).reduce(function(s,d){ return s+d.dif; },0);
+  const igual=lista.filter(function(d){ return round2(d.dif)===0; }).length;
+  $('relatorio').innerHTML=
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0b6e4f;padding-bottom:10px">'
+    +'<div><h1 style="margin:0;color:#0b6e4f">'+nome.replace(/</g,'&lt;')+'</h1>'
+    +'<div>Relatório '+titulo+' de fecho de caixa</div></div>'
+    +'<div style="text-align:right">Emitido em<br><b>'+new Date().toLocaleDateString('pt-PT')+'</b></div></div>'
+    +'<table><tr><th>Data</th><th>Total manhã</th><th>Esperado</th><th>Total noite</th><th>Resultado</th><th>Comissão dia</th><th>Notas</th></tr>'
+    +linhas+'</table>'
+    +'<p><b>Dias:</b> '+lista.length+' · <b>Fechou igual:</b> '+igual+' dias · <b>Faltou:</b> '+fmt(faltou)+' MT · <b>Sobrou:</b> '+fmt(sobrou)+' MT</p>'
+    +'<p><b>Comissões acumuladas no mês:</b> '+fmt(totalComissoes())+' MT</p>'
+    +'<div class="assinatura"><div>Responsável pelo fecho</div><div>Conferido por</div></div>';
+  window.print();
+}
+
+/* Confirmar e fechar */
+function getConfirmacoes(){
+  let c={};
+  try{ c=JSON.parse(localStorage.getItem('confirmacoes'))||{}; }catch(e){}
+  if(c.data!==hojeStr()){
+    c={}; c.data=hojeStr(); c.manha=false; c.noite=false;
+  }
+  return c;
+}
+function setConfirmacoes(c){ localStorage.setItem('confirmacoes',JSON.stringify(c)); }
+function fecharCampos(ids,fechado){
+  ids.forEach(function(id){
+    const el=$(id);
+    if(el){ el.disabled=fechado; el.style.opacity=fechado?'0.5':'1'; }
+  });
+}
+function aplicarConfirmacoes(){
+  const c=getConfirmacoes();
+  fecharCampos(['mpManha','emManha','cofreManha'],c.manha);
+  fecharCampos(['mpNoite','emNoite','cofreNoite','retirei','coloquei','notasDia'].concat(COM_CAMPOS),c.noite);
+  if($('btnConfirmarManha')) $('btnConfirmarManha').style.display=c.manha?'none':'';
+  if($('btnConfirmarNoite')) $('btnConfirmarNoite').style.display=c.noite?'none':'';
+  if($('estadoManha')) $('estadoManha').innerHTML=c.manha
+    ? '🔒 Manhã confirmada. Abre amanhã. <a href="#" onclick="desbloquear(\'manha\');return false">Desbloquear</a>' : '';
+  if($('estadoNoite')) $('estadoNoite').innerHTML=c.noite
+    ? '🔒 Noite confirmada. Dia fechado, abre amanhã. <a href="#" onclick="desbloquear(\'noite\');return false">Desbloquear</a>' : '';
+}
+async function confirmarManha(){
+  if($('mpManha').value===''||$('emManha').value===''||$('cofreManha').value===''){
+    mostrarToast('Preenche M-Pesa, e-Mola e Cofre da manhã primeiro'); return;
+  }
+  const ok=await confirmarModal('Confirmar manhã','Os campos da manhã fecham até amanhã. Só abre com o código de emergência.');
+  if(!ok) return;
+  const c=getConfirmacoes(); c.manha=true; setConfirmacoes(c);
+  aplicarConfirmacoes(); mostrarToast('Manhã confirmada 🔒');
+}
+async function confirmarNoite(){
+  if($('mpNoite').value===''||$('emNoite').value===''||$('cofreNoite').value===''){
+    mostrarToast('Preenche M-Pesa, e-Mola e Cofre da noite primeiro'); return;
+  }
+  const ok=await confirmarModal('Fechar o dia','Confirmar a noite e fechar o dia? Os campos fecham até amanhã.');
+  if(!ok) return;
+  const c=getConfirmacoes(); c.noite=true; setConfirmacoes(c);
+  guardarDia(); aplicarConfirmacoes(); mostrarToast('Dia fechado 🔒 Até amanhã');
+}
+async function desbloquear(tipo){
+  if(!(await pedirPin())) return;
+  const c=getConfirmacoes(); c[tipo]=false; setConfirmacoes(c);
+  aplicarConfirmacoes();
+  mostrarToast('Desbloqueado 🔓 Corrige e confirma outra vez');
+}
+async function alterarPin(){
+  const atual=localStorage.getItem('pinEmergencia');
+  if(atual){
+    const tentativa=await pedirCodigo('Código atual');
+    if(!tentativa) return;
+    if(tentativa!==atual){ mostrarToast('Código atual errado'); return; }
+  }
+  const novo=await pedirCodigo('Novo código de 4 números');
+  if(!novo) return;
+  if(novo===atual){ mostrarToast('Esse já é o código atual'); return; }
+  const repetir=await pedirCodigo('Repete o novo código');
+  if(repetir!==novo){ mostrarToast('Os códigos não coincidem. Nada foi mudado'); return; }
+  localStorage.setItem('pinEmergencia',novo);
+  mostrarToast('Código mudado ✓');
+}
+
+/* Modo claro ou escuro */
+function aplicarTema(){
+  const tema=localStorage.getItem('tema')||'escuro';
+  if(tema==='claro') document.documentElement.setAttribute('data-tema','claro');
+  else document.documentElement.removeAttribute('data-tema');
+  $('btnTema').textContent=tema==='claro'?'🌙 Modo escuro':'☀️ Modo claro';
+}
+function alternarTema(){
+  const atual=localStorage.getItem('tema')||'escuro';
+  localStorage.setItem('tema',atual==='claro'?'escuro':'claro');
+  aplicarTema();
+}
+
+/* Modo funcionário */
+function aplicarModo(){
+  const ativo=localStorage.getItem('modoFuncionario')==='1';
+  document.querySelectorAll('.so-dono').forEach(function(el){
+    el.style.display=ativo?'none':'';
+  });
+  $('btnModo').textContent=ativo
+    ? '👤 Modo funcionário ativo. Tocar para sair (pede código)'
+    : '👤 Ativar modo funcionário';
+  $('btnSairFuncionario').style.display=ativo?'':'none';
+  $('itemSairFuncionario').style.display=ativo?'':'none';
+  if(ativo) mudarEcra('hoje');
+}
+async function alternarModoFuncionario(){
+  const ativo=localStorage.getItem('modoFuncionario')==='1';
+  if(ativo){
+    fecharMenu();
+    if(!(await pedirPin())) return;
+    localStorage.setItem('modoFuncionario','0');
+  } else {
+    const ok=await confirmarModal('Modo funcionário','Comissões, histórico, relatórios e definições ficam escondidos. Para sair pede o código.');
+    if(!ok) return;
+    localStorage.setItem('modoFuncionario','1');
+  }
+  aplicarModo();
+}
+
+/* Instalar como app */
+let eventoInstalar=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  eventoInstalar=e;
+  $('btnInstalar').style.display='';
+});
+function instalarApp(){
+  if(eventoInstalar) eventoInstalar.prompt();
+  else mostrarToast('No menu do navegador escolhe Adicionar ao ecrã inicial');
+}
+
+/* Cópia de segurança */
+const CHAVES=['dias','diaAtual','comissoes','limiteFloat','ultimoFecho','confirmacoes','pinEmergencia','metaComissoes','ultimaCopia','modoFuncionario','tema','nomeNegocio'];
+function exportarDados(){
+  const dados={};
+  CHAVES.forEach(function(k){ dados[k]=localStorage.getItem(k); });
+  const blob=new Blob([JSON.stringify(dados,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='gestor-gamboa-copia-'+hojeStr()+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  localStorage.setItem('ultimaCopia',hojeStr());
+  verificarAvisos();
+  mostrarToast('Cópia exportada ✓ Guarda esse ficheiro');
+}
+async function importarDados(input){
+  const ficheiro=input.files[0];
+  if(!ficheiro) return;
+  const ok=await confirmarModal('Importar cópia','Importar vai substituir os dados atuais. Continuar?');
+  if(!ok){ input.value=''; return; }
+  const leitor=new FileReader();
+  leitor.onload=function(e){
+    try{
+      const dados=JSON.parse(e.target.result);
+      CHAVES.forEach(function(k){
+        if(dados[k]!==null&&dados[k]!==undefined) localStorage.setItem(k,dados[k]);
+      });
+      mostrarToast('Cópia importada ✓');
+      setTimeout(function(){ location.reload(); },700);
+    }catch(err){ mostrarToast('Ficheiro inválido'); }
+  };
+  leitor.readAsText(ficheiro);
+  input.value='';
+}
+async function apagarTudo(){
+  const ok1=await confirmarModal('Apagar dados','Apagar TODOS os dados? Isto não tem volta.');
+  if(!ok1) return;
+  const ok2=await confirmarModal('Tens a certeza?','Exportaste a cópia de segurança?');
+  if(!ok2) return;
+  CHAVES.forEach(function(k){ localStorage.removeItem(k); });
+  sessionStorage.removeItem('ggAberto');
+  location.reload();
+}
+
+/* Formatação dos valores em MT */
+function prepararFormatacao(){
+  document.querySelectorAll('.dinheiro').forEach(function(el){
+    el.addEventListener('blur',function(){
+      if(el.value.trim()!=='') el.value=fmt(parseNum(el.value));
+    });
+    el.addEventListener('focus',function(){
+      if(el.value.trim()!=='') el.value=String(parseNum(el.value)).replace('.',',');
+    });
+  });
+}
+function formatarTodos(){
+  document.querySelectorAll('.dinheiro').forEach(function(el){
+    if(el.value.trim()!=='') el.value=fmt(parseNum(el.value));
+  });
+}
+
+/* Arranque */
+(function iniciar(){
+  montarTeclado('tecladoPin','teclaPin');
+  montarTeclado('tecladoAbrir','teclaAbrir');
+  aplicarTema();
+  if(localStorage.getItem('pinEmergencia') && sessionStorage.getItem('ggAberto')!=='1'){
+    $('ecraPin').style.display='block';
+  }
+  $('dataHoje').textContent=new Date().toLocaleDateString('pt-PT',
+    {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('nomeNegocioInput').value=localStorage.getItem('nomeNegocio')||'';
+  guardarNome();
+  COM_CAMPOS.forEach(function(id){ if(comissoes[id]) $(id).value=comissoes[id]; });
+  $('limiteFloatInput').value=localStorage.getItem('limiteFloat')||'';
+  $('metaInput').value=localStorage.getItem('metaComissoes')||'';
+
+  let diaAtual=null;
+  try{ diaAtual=JSON.parse(localStorage.getItem('diaAtual')); }catch(e){}
+  if(diaAtual && diaAtual.data===hojeStr()){
+    CAMPOS.forEach(function(id){
+      if(diaAtual[id]!==undefined) $(id).value=diaAtual[id];
+    });
+    $('notasDia').value=diaAtual.notasDia||'';
+  } else if(diaAtual && diaAtual.data<hojeStr()){
+    const noitePreenchida=
+      (diaAtual.mpNoite!==''&&diaAtual.mpNoite!==undefined)||
+      (diaAtual.emNoite!==''&&diaAtual.emNoite!==undefined)||
+      (diaAtual.cofreNoite!==''&&diaAtual.cofreNoite!==undefined);
+    if(noitePreenchida){
+      if(!dias.some(function(d){ return d.data===diaAtual.data; })){
+        const v={};
+        CAMPOS.forEach(function(id){ v[id]=parseNum(diaAtual[id]); });
+        const totalManha=round2(v.mpManha+v.emManha+v.cofreManha);
+        const totalNoite=round2(v.mpNoite+v.emNoite+v.cofreNoite);
+        const esperado=round2(totalManha-v.retirei+v.coloquei);
+        const entrada={};
+        entrada.data=diaAtual.data;
+        entrada.dif=round2(totalNoite-esperado);
+        entrada.totalManha=totalManha;
+        entrada.totalNoite=totalNoite;
+        entrada.esperado=esperado;
+        entrada.valores=v;
+        entrada.notas=diaAtual.notasDia||'';
+        entrada.comissoes=Object.assign({},comissoes);
+        entrada.comissoes.total=totalComissoes();
+        dias.push(entrada);
+        dias.sort(function(a,b){ return a.data<b.data?-1:1; });
+        localStorage.setItem('dias',JSON.stringify(dias));
+        localStorage.setItem('ultimoFecho',diaAtual.data);
+      }
+      $('mpManha').value=diaAtual.mpNoite||'';
+      $('emManha').value=diaAtual.emNoite||'';
+      $('cofreManha').value=diaAtual.cofreNoite||'';
+    }
+  }
+  prepararFormatacao();
+  formatarTodos();
+  aplicarModo();
+  atualizar();
+})();
+
+/* Relógio, aviso, fecho automático às 23h59 e abertura no dia seguinte */
+let diaAberto=hojeStr();
+setInterval(function(){
+  const agora=new Date();
+  $('relogio').textContent=agora.toLocaleTimeString('pt-PT');
+  if(hojeStr()!==diaAberto){ location.reload(); return; }
+  if(agora.getSeconds()===0) verificarAvisos();
+  if(agora.getHours()===23 && agora.getMinutes()===59 &&
+     localStorage.getItem('ultimoFecho')!==hojeStr()){
+    const noitePreenchida=$('mpNoite').value!==''||$('emNoite').value!==''||$('cofreNoite').value!=='';
+    if(noitePreenchida){
+      const c=getConfirmacoes(); c.noite=true; setConfirmacoes(c);
+      guardarDia(); aplicarConfirmacoes();
+    }
+  }
+},1000);
+</script>
+</body>
+</html>
